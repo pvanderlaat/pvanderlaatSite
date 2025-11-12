@@ -1,14 +1,39 @@
-# docker build -t japp . && docker run japp
+# --- Build Stage (Stage 1) ---
+# Use an official Maven image with OpenJDK 17 to build the application
+# We name this stage 'build'
+FROM maven:3.9.6-eclipse-temurin-17 AS build
 
-FROM eclipse-temurin:21-jdk
-
+# Set the working directory inside the container
 WORKDIR /app
 
-# Copy the Java source into the image
-COPY app/Main.java /app/app/
+# Copy the pom.xml first to leverage Docker layer caching
+# If pom.xml doesn't change, Docker won't re-download dependencies
+COPY pom.xml .
 
-# Compile the Java source
-RUN javac /app/app/Main.java
+# Download all dependencies
+RUN mvn dependency:go-offline
 
-# Run the compiled class
-CMD ["java", "app.Main"]
+# Copy the rest of the source code
+COPY src ./src
+
+# Package the application, skipping the tests
+RUN mvn package -DskipTests
+
+# --- Run Stage (Stage 2) ---
+# Use a minimal JRE image (Eclipse Temurin) based on Alpine Linux
+# This makes our final image much smaller
+FROM eclipse-temurin:17-jre-alpine
+
+# Set the working directory
+WORKDIR /app
+
+# Copy *only* the built JAR file from the 'build' stage
+COPY --from=build /app/target/*.jar app.jar
+
+# Expose the port that Spring Boot runs on by default
+EXPOSE 8080
+
+# The command to run the application when the container starts
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+# docker build -t my-spring-app . && docker run -p 8080:8080 my-spring-app
