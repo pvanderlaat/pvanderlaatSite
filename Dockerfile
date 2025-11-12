@@ -25,7 +25,7 @@ RUN mvn package -DskipTests
 # --- Run Stage (Stage 2) ---
 # Use a minimal JRE image (Eclipse Temurin) based on Alpine Linux
 # This makes our final image much smaller
-FROM eclipse-temurin:17-jre-alpine
+FROM amazoncorretto:17-alpine-jdk
 
 # Set the working directory
 WORKDIR /app
