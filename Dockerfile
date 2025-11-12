@@ -36,4 +36,4 @@ EXPOSE 8080
 # The command to run the application when the container starts
 ENTRYPOINT ["java", "-jar", "app.jar"]
 
-# docker build -t my-spring-app . && docker run -p 8080:8080 my-spring-app
+# docker build -t my-spring-app . && docker run -p 8080:8080 my-spring-app isDev

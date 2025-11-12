@@ -1,0 +1,91 @@
+package com;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import java.sql.*;
+import java.util.*;
+
+public class Database {
+    private static final String JDBC_URL = "jdbc:sqlite:./pvandy.db";
+    private static Connection connection = null;
+
+    public static void initializeDb() {
+        try {
+            // Load the SQLite JDBC driver (optional for modern JDBC, but good practice)
+            Class.forName("org.sqlite.JDBC");
+
+            // 1. Create a connection to the database
+            connection = DriverManager.getConnection(JDBC_URL);
+            // System.out.println("Connection to SQLite DB established.");
+
+        } catch (SQLException e) {
+            // Handle error during connection or query
+            System.err.println("Database Error during initialization: " + e.getMessage());
+        } catch (ClassNotFoundException e) {
+            // Handle case where the SQLite JDBC driver is not found
+            System.err.println("Driver not found during initialization: " + e.getMessage());
+        }
+    }
+
+    public static Map<String, Object> getSqlQueryForSingleRow(String sqlQuery) {
+        Map<String, Object> res = new HashMap<String, Object>();
+        ArrayList<Map<String, String>> dataForSingleRow = getSqlQuery(sqlQuery);
+        for (Map.Entry<String, String> entry : dataForSingleRow.get(0).entrySet()) {
+            res.put(entry.getKey(), entry.getValue());
+        }
+        return res;
+    }
+
+    public static ArrayList<Map<String, String>> getSqlQuery(String sqlQuery) {
+        ArrayList<Map<String, String>> data = new ArrayList<Map<String, String>>();
+        try (Statement statement = connection.createStatement()) {
+            // System.out.println("Executing sql query: " + sqlQuery);
+            ResultSet resultSet = statement.executeQuery(sqlQuery);
+            
+            int rowCount = 0;
+            while (resultSet.next()) {
+                // Get metadata to determine column count and names
+                ResultSetMetaData metaData = resultSet.getMetaData();
+                int columnCount = metaData.getColumnCount();
+                Map<String, String> result = new HashMap<String, String>();
+                for (int i = 1; i <= columnCount; i++) {
+                    // 1. Get the column name (used as the map key)
+                    String columnName = metaData.getColumnName(i);
+
+                    // 2. Get the column value as a String (used as the map value)
+                    // resultSet.getString() is robust and works well for most types in this
+                    // scenario
+                    String columnValue = resultSet.getString(i);
+
+                    // Put the key-value pair into the map
+                    result.put(columnName, columnValue);
+                }
+                data.add(result);
+                rowCount++;
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Database Error during query: " + e.getMessage());
+        }
+        return data;
+    }
+
+    public static void closeConnection() {
+        try {
+            // 6. Close the connection in the finally block
+            if (connection != null) {
+                connection.close();
+                System.out.println("Connection to SQLite DB closed.");
+            }
+        } catch (SQLException e) {
+            // Handle close error
+            System.err.println("Error closing connection: " + e.getMessage());
+        }
+
+    }
+
+}
