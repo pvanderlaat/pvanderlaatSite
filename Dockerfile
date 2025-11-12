@@ -3,6 +3,9 @@
 # We name this stage 'build'
 FROM maven:3.9.6-eclipse-temurin-17 AS build
 
+# Install Node.js and npm (needed for React build)
+RUN apt-get update && apt-get install -y nodejs npm && rm -rf /var/lib/apt/lists/*
+
 # Set the working directory inside the container
 WORKDIR /app
 
@@ -15,6 +18,9 @@ RUN mvn dependency:go-offline
 
 # Copy the rest of the source code
 COPY src ./src
+
+# Copy the React app
+COPY react-app ./react-app
 
 # Copy the SQLite database file
 COPY pvandy.db .
