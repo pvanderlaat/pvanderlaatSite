@@ -1,3 +1,5 @@
+# docker build -t japp . && docker run japp
+
 FROM eclipse-temurin:21-jdk
 
 WORKDIR /app
