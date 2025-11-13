@@ -23,4 +23,4 @@ jobs:
           echo "Starting deployment on Raspberry Pi..."
           docker rm -f $(docker ps -aq) || true
           docker build -t my-spring-app .
-          docker run -p 8080:8080 my-spring-app
+          docker run -p 8080:8080 -d my-spring-app
