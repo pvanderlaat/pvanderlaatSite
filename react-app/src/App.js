@@ -85,7 +85,7 @@ const App = () => {
           </Routes>
         </main>
         <footer className="w-full text-center py-4 bg-gray-900 border-t border-gray-700 text-gray-400 text-sm mt-8">
-          © {new Date().getFullYear()} Jane Doe. All Rights Reserved. Test ci cd for a 3rd time.
+          © {new Date().getFullYear()} Jane Doe. All Rights Reserved. Test ci cd for a 4th and final time.
         </footer>
       </div>
     </BrowserRouter>
