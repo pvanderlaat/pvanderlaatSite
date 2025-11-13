@@ -1,4 +1,5 @@
 # .github/workflows/deploy.yml
+# Runner --> /actions-runner/run.sh
 
 name: Deploy to Raspberry Pi
 
