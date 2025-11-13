@@ -1,0 +1,26 @@
+# .github/workflows/deploy.yml
+
+name: Deploy to Raspberry Pi
+
+# This is the trigger
+on:
+  push:
+    branches:
+      - main  # Or 'master', depending on your branch name
+
+jobs:
+  deploy:
+    # This is the most important line!
+    # It tells GitHub to run this job on your Pi.
+    runs-on: self-hosted
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run Docker Command
+        run: |
+          echo "Starting deployment on Raspberry Pi..."
+          docker rm -f $(docker ps -aq) || true
+          docker build -t my-spring-app .
+          docker run -p 8080:8080 my-spring-app
