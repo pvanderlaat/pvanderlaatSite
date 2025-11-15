@@ -22,7 +22,7 @@ const NavHeader = () => {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-gray-900 border-b border-gray-700 shadow-lg">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        <h1 className="text-xl font-bold text-white tracking-widest uppercase">Phillip Vanderlaat</h1>
+        <h1 className="text-xl font-bold text-white tracking-widest uppercase">Phillip</h1>
         <ul className="flex space-x-6">
           <li>
             <Link to="/" className="text-gray-300 hover:text-white transition-colors duration-200 flex items-center gap-1">
