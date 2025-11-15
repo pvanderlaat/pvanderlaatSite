@@ -11,6 +11,7 @@ and then an individual project page containing more details about each project.
 import React, { useState, useEffect } from 'react';
 import { Home as HomeIcon, FileText, Briefcase, ChevronLeft } from 'lucide-react';
 import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom';
+import {HomePage} from './pages/home/HomePage';
 import {ResumePage} from './pages/resume/ResumePage';
 import {ProjectsPage} from './pages/projects/ProjectsPage';
 import {ProjectDetailPage} from './pages/projects/ProjectDetailPage';
@@ -44,26 +45,6 @@ const NavHeader = () => {
     </nav>
   );
 };
-
-// Component for the Home page.
-const HomePage = () => (
-  <div className="flex flex-col items-center justify-center min-h-screen text-center p-4">
-    <div className="w-48 h-48 md:w-64 md:h-64 bg-gray-700 rounded-full mb-6 overflow-hidden border-4 border-teal-500 shadow-xl">
-      <img src={require('./headshot.jpeg')} alt="Profile" className="w-full h-full object-cover" />
-    </div>
-    <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-2">Hello, I'm Phillip Vanderlaat.</h2>
-    <p className="text-2xl text-teal-400 font-semibold mb-4">SWE</p>
-    <p className="max-w-xl text-lg text-gray-300 leading-relaxed">Summary about me</p>
-    <div className="mt-8">
-      <Link
-        to="/projects"
-        className="bg-teal-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105"
-      >
-        View My Work
-      </Link>
-    </div>
-  </div>
-);
 
 // The main App component uses Routes and Route components to define the application's paths.
 const App = () => {
