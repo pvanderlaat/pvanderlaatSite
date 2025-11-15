@@ -5,6 +5,10 @@ import java.util.*;
 import com.Database;
 
 public class Resume {
+    public static void writeDataToResume(String sql) {
+        Database.writeSqlQuery(sql);
+    }
+
     public static Map<String, Object> getDataForResume() {
         return getDataForResume(new HashMap<>());
     }

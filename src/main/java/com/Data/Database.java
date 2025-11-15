@@ -31,6 +31,16 @@ public class Database {
         }
     }
 
+    public static void writeSqlQuery(String sqlQuery) {
+        // Use execute for general SQL (INSERT/UPDATE/DELETE/DDL). Catch SQLExceptions
+        // so callers don't need to declare throws. Log errors to stderr for now.
+        try (Statement statement = connection.createStatement()) {
+            statement.execute(sqlQuery);
+        } catch (SQLException e) {
+            System.err.println("Database Error during writeSqlQuery: " + e.getMessage());
+        }
+    }
+
     public static Map<String, Object> getSqlQueryForSingleRow(String sqlQuery) {
         Map<String, Object> res = new HashMap<String, Object>();
         ArrayList<Map<String, String>> dataForSingleRow = getSqlQuery(sqlQuery);
