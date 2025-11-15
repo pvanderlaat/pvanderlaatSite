@@ -24,5 +24,5 @@ jobs:
           echo "Starting deployment on Raspberry Pi..."
           docker rm -f $(docker ps -aq) || true
           docker build -t my-spring-app .
-          docker run -p 8080:8080 -d -v $(pwd)/../pvandy.db:/pvandy.db my-spring-app
+          docker run -p 8080:8080 -d -v /home/pvanderlaat/Desktop/pvanderlaatSiteParent:/pvandy.db my-spring-app
 #   TODO connect_to_cloudflare:
