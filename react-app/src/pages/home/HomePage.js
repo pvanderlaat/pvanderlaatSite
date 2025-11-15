@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Home as HomeIcon, FileText, Briefcase, ChevronLeft } from 'lucide-react';
 import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
-import { makeRequest } from '../../callApi/Fetch';
+import { makeGetRequest } from '../../callApi/Fetch';
 
 const LoadingMask = () => (
     <div className="flex justify-center items-center h-screen bg-gray-900 transition-opacity duration-5000 ease-in-out">
@@ -18,7 +18,7 @@ export const HomePage = () => {
 
     async function fetchResumeDataFromServer() {
         setIsLoading(true);
-        const newResumeData = await makeRequest("resume");
+        const newResumeData = await makeGetRequest("resume");
         setResumeData(newResumeData);
         setIsLoading(false);
         return newResumeData;

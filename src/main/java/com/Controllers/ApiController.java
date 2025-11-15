@@ -39,20 +39,13 @@ public class ApiController {
 			return Map.of("error", "Missing 'sql' or 'sqlQuery' parameter");
 		}
 
-		// If a suffix is provided, check routes we support and invoke the query.
-		if (suffix == null) {
-			// No suffix: treat as a general SQL execution request
-			Database.writeSqlQuery(sqlToExecute);
-			return Map.of("status", "executed");
-		}
-
 		switch (suffix) {
 			case "resume":
-				Database.writeSqlQuery(sqlToExecute);
-				return Map.of("status", "executed", "target", "resume");
-			case "projects":
-				Database.writeSqlQuery(sqlToExecute);
-				return Map.of("status", "executed", "target", "projects");
+				Resume.writeDataToResume(sqlToExecute);
+				return Resume.getDataForResume();
+			// case "projects":
+			// 	Database.writeSqlQuery(sqlToExecute);
+			// 	return Map.of("status", "executed", "target", "projects");
 			default:
 				return Map.of("error", "Unknown API endpoint");
 		}

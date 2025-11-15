@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Home as HomeIcon, FileText, Briefcase, ChevronLeft } from 'lucide-react';
 import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
-import { makeRequest } from '../../callApi/Fetch';
+import { makeGetRequest } from '../../callApi/Fetch';
 
 // TODO: Put into shared file.
 const LoadingMask = () => (
@@ -21,7 +21,7 @@ export const ProjectsPage = () => {
 
   async function fetchProjectsDataFromServer() {
     setIsLoading(true);
-    const newProjectsData = await makeRequest("projects");
+    const newProjectsData = await makeGetRequest("projects");
     setProjectsData(newProjectsData);
     setIsLoading(false);
     return newProjectsData;

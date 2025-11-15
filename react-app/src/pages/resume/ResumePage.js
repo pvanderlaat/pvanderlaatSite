@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Home as HomeIcon, FileText, Briefcase, ChevronLeft } from 'lucide-react';
 import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
-import { makeRequest } from '../../callApi/Fetch';
+import { makeGetRequest, makePostRequest } from '../../callApi/Fetch';
 
 const LoadingMask = () => (
     <div className="flex justify-center items-center h-screen bg-gray-900 transition-opacity duration-5000 ease-in-out">
@@ -16,18 +16,36 @@ export const ResumePage = () => {
     const [resumeData, setResumeData] = useState(GlobalData.getFromGlobalData("resume"));
     const [isLoading, setIsLoading] = useState(!resumeData);
 
-    async function fetchResumeDataFromServer() {
+    const [testIndex, setTestIndex] = useState(5);
+
+    async function makeCallToServer(callback) {
         setIsLoading(true);
-        const newResumeData = await makeRequest("resume");
+        const newResumeData = await callback();
         setResumeData(newResumeData);
         setIsLoading(false);
         return newResumeData;
     }
+
+    async function updateResumeDataInServer() {
+        const newIndex = testIndex + 1;
+        setTestIndex(newIndex);
+        const newSummary = `TESTING ${newIndex} - A passionate software engineer with a passion for building beautiful and functional web applications. Experienced in full-stack development and committed to continuous learning.`;
+        const sqlQuery = `UPDATE resume SET summary = '${newSummary}' WHERE resume_id = 1;`
+        const newResumeData = await makeCallToServer(() => makePostRequest("resume", sqlQuery));
+        return newResumeData;
+    }
+
+    async function fetchResumeDataFromServer() {
+        const newResumeData = await makeCallToServer(() => makeGetRequest("resume"));
+        return newResumeData;
+    }
+
     useEffect(() => { if (!resumeData) fetchResumeDataFromServer() }, []);
 
     if (isLoading) {
         return <LoadingMask />;
     } else if (resumeData) {
+        console.log(resumeData);
         return (
             <div>
                 <div className="max-w-[90vw] mx-auto p-6 md:p-8 lg:p-10 bg-gray-800 rounded-xl shadow-2xl mt-24 mb-10">
@@ -75,7 +93,17 @@ export const ResumePage = () => {
                     Test getting data from server here.
                     <br />
                     <button onClick={async () => {
-                        setResumeData(await fetchResumeDataFromServer());
+                        await fetchResumeDataFromServer();
+                    }}
+                    >
+                        test
+                    </button>
+                </div>
+                <div>
+                    Test updating data from server here.
+                    <br />
+                    <button onClick={async () => {
+                        await updateResumeDataInServer();
                     }}
                     >
                         test
