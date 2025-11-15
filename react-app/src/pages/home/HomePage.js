@@ -36,7 +36,7 @@ export const HomePage = () => {
             <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-2">Hello, I'm {resumeData.name}.</h2>
             <p className="text-2xl text-teal-400 font-semibold mb-4">{resumeData.title}</p>
             <p className="max-w-xl text-lg text-gray-300 leading-relaxed">{resumeData.shortSummary}</p>
-            <div className="mt-8">
+            <div className="mt-8 flex items-center justify-center gap-4">
               <Link
                 to="/resume"
                 className="bg-teal-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105"
