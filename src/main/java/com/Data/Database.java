@@ -10,7 +10,7 @@ import java.sql.*;
 import java.util.*;
 
 public class Database {
-    private static final String JDBC_URL = "jdbc:sqlite:./pvandy.db";
+    private static final String JDBC_URL = "jdbc:sqlite:/pvandy.db";
     private static Connection connection = null;
 
     public static void initializeDb() {
@@ -85,7 +85,5 @@ public class Database {
             // Handle close error
             System.err.println("Error closing connection: " + e.getMessage());
         }
-
     }
-
 }

@@ -25,9 +25,6 @@ COPY src ./src
 # Copy the React app
 COPY react-app ./react-app
 
-# Copy the SQLite database file
-COPY pvandy.db .
-
 # Package the application, skipping the tests
 RUN mvn package -DskipTests
 
@@ -41,9 +38,6 @@ WORKDIR /app
 
 # Copy *only* the built JAR file from the 'build' stage
 COPY --from=build /app/target/*.jar app.jar
-
-# Copy the SQLite database file from the 'build' stage
-COPY --from=build /app/pvandy.db .
 
 # Expose the port that Spring Boot runs on by default
 EXPOSE 8080
