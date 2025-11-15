@@ -16,8 +16,6 @@ export const ResumePage = () => {
     const [resumeData, setResumeData] = useState(GlobalData.getFromGlobalData("resume"));
     const [isLoading, setIsLoading] = useState(!resumeData);
 
-    const [testIndex, setTestIndex] = useState(5);
-
     async function makeCallToServer(callback) {
         setIsLoading(true);
         const newResumeData = await callback();
@@ -26,10 +24,7 @@ export const ResumePage = () => {
         return newResumeData;
     }
 
-    async function updateResumeDataInServer() {
-        const newIndex = testIndex + 1;
-        setTestIndex(newIndex);
-        const newSummary = `TESTING ${newIndex} - A passionate software engineer with a passion for building beautiful and functional web applications. Experienced in full-stack development and committed to continuous learning.`;
+    async function updateResumeDataInServer(newSummary) {
         const sqlQuery = `UPDATE resume SET summary = '${newSummary}' WHERE resume_id = 1;`
         const newResumeData = await makeCallToServer(() => makePostRequest("resume", sqlQuery));
         return newResumeData;
@@ -42,6 +37,46 @@ export const ResumePage = () => {
 
     useEffect(() => { if (!resumeData) fetchResumeDataFromServer() }, []);
 
+    // Unstyled button that wraps children and shows a dialog with a form on click
+    const SummaryEditDialog = ({ summaryHtml, summaryText }) => {
+        const [open, setOpen] = useState(false);
+        const [formValue, setFormValue] = useState(summaryText);
+
+        const handleOpen = () => setOpen(true);
+        const handleClose = () => setOpen(false);
+        const handleChange = (e) => setFormValue(e.target.value);
+        const handleSubmit = async (e) => {
+            e.preventDefault();
+            
+            await updateResumeDataInServer(formValue);
+
+            handleClose();
+        };
+
+        return (
+            <>
+                <button type="button" style={{ textAlign: 'left' }} onClick={handleOpen}>
+                    {summaryHtml}
+                </button>
+                {open && (
+                    <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.7)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <div style={{ background: '#222', padding: '2rem', borderRadius: '1rem', width: '80vw', height: '80vh', boxShadow: '0 0 20px #000' }}>
+                            <form onSubmit={handleSubmit}>
+                                <label htmlFor="summary-edit" style={{ color: '#fff', fontWeight: 'bold', marginBottom: '1rem', display: 'block' }}>Edit Summary</label>
+                                <textarea id="summary-edit" value={formValue} onChange={handleChange} rows={6} style={{ width: '100%', marginBottom: '1rem', borderRadius: '0.5rem', border: '1px solid #444', padding: '0.5rem', background: '#333', color: '#fff' }} />
+                                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem' }}>
+                                    <button type="button" onClick={handleClose} style={{ background: '#444', color: '#fff', border: 'none', borderRadius: '0.5rem', padding: '0.5rem 1rem' }}>Cancel</button>
+                                    <button type="submit" style={{ background: '#14b8a6', color: '#fff', border: 'none', borderRadius: '0.5rem', padding: '0.5rem 1rem' }}>Submit</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                )}
+            </>
+        );
+    };
+
+
     if (isLoading) {
         return <LoadingMask />;
     } else if (resumeData) {
@@ -52,7 +87,10 @@ export const ResumePage = () => {
                     <h2 className="text-4xl font-bold text-white mb-6 border-b-2 border-teal-500 pb-2">Resume</h2>
                     <div className="mb-8">
                         <h3 className="text-2xl font-semibold text-teal-400 mb-2">Summary</h3>
-                        <p className="text-gray-300 leading-relaxed">{resumeData.summary}</p>
+                        <SummaryEditDialog
+                            summaryHtml={<p className="text-gray-300 leading-relaxed">{resumeData.summary}</p>}
+                            summaryText={resumeData.summary}
+                        />
                     </div>
                     <div className="mb-8">
                         <h3 className="text-2xl font-semibold text-teal-400 mb-4">Experience</h3>
@@ -94,16 +132,6 @@ export const ResumePage = () => {
                     <br />
                     <button onClick={async () => {
                         await fetchResumeDataFromServer();
-                    }}
-                    >
-                        test
-                    </button>
-                </div>
-                <div>
-                    Test updating data from server here.
-                    <br />
-                    <button onClick={async () => {
-                        await updateResumeDataInServer();
                     }}
                     >
                         test
