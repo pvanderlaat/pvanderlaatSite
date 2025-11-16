@@ -3,13 +3,8 @@ import { Home as HomeIcon, FileText, Briefcase, ChevronLeft } from 'lucide-react
 import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
 import { makeGetRequest } from '../../callApi/Fetch';
-
-// TODO: Put into shared file.
-const LoadingMask = () => (
-  <div className="flex justify-center items-center h-screen bg-gray-900 transition-opacity duration-5000 ease-in-out">
-    <div className="animate-spin rounded-full h-32 w-32 border-t-4 border-b-4 border-teal-500"></div>
-  </div>
-);
+import { LoadingMask } from '../../components/LoadingMask';
+import { EditFieldWrapper } from '../../components/EditFieldWrapper';
 
 // Component for the Projects page. Uses Link components.
 export const ProjectsPage = () => {
