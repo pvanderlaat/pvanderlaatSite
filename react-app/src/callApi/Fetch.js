@@ -26,14 +26,14 @@ export async function makePostRequest(endpoint, key, sqlData) {
         data = await resumeDataApiResponse.json();
         // If controller returned an object keyed by the endpoint, store it to global data
         if (data && typeof data === "object") {
-            GlobalData.storeToGlobalData(data, key);
+            GlobalData.storeToGlobalData(data, endpoint);
         }
     } catch (e) {
         // non-JSON responses (or empty) will simply return null
         data = null;
     }
 
-    return data[key];
+    return data[endpoint];
 }
 
 export async function makeGetRequest(key) {
