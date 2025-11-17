@@ -140,17 +140,6 @@ export const ResumePage = () => {
                         </div>
                     </div>
                 </div>
-                {/* Just for testing */}
-                <div>
-                    Test getting data from server here.
-                    <br />
-                    <button onClick={async () => {
-                        await fetchResumeDataFromServer();
-                    }}
-                    >
-                        test
-                    </button>
-                </div>
             </div>
         )
     } else return (<div>Undefined behavior</div>);

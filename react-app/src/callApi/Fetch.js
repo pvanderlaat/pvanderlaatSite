@@ -1,11 +1,11 @@
 import GlobalData from "../globalData/GlobalData";
 
 function getApiPath(key) {
-    return (process.env.NODE_ENV == "development" ? "http://localhost:8080/" : "") + "api/" + key;
+    return (process.env.NODE_ENV == "development" ? "http://localhost:8080" : "") + "/api/" + key;
 }
 
-export async function makePostRequest(endpoint, key, sqlData) {
-    const path = getApiPath(endpoint);
+export async function makePostRequest(key, sqlData) {
+    const path = getApiPath(key);
 
     // Send form-encoded body so ApiController.java can read the "sql" or "sqlQuery" param
     const bodyParams = new URLSearchParams();
@@ -26,14 +26,14 @@ export async function makePostRequest(endpoint, key, sqlData) {
         data = await resumeDataApiResponse.json();
         // If controller returned an object keyed by the endpoint, store it to global data
         if (data && typeof data === "object") {
-            GlobalData.storeToGlobalData(data, endpoint);
+            GlobalData.storeToGlobalData(data, key);
         }
     } catch (e) {
         // non-JSON responses (or empty) will simply return null
         data = null;
     }
 
-    return data[endpoint];
+    return data[key];
 }
 
 export async function makeGetRequest(key) {

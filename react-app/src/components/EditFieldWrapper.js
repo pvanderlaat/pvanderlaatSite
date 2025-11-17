@@ -14,14 +14,14 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, id, fie
         startCallback();
         
         const sqlQuery = `UPDATE ${table} SET ${field} = '${formValue}' WHERE ${id};`
-        const newData = await makePostRequest(endpoint, table, sqlQuery);
+        const newData = await makePostRequest(endpoint, sqlQuery);
 
         endCallback(newData);
         handleClose();
     };
 
     const content = () => {
-        if (html.props.children !== '') {
+        if (html.props.children.trim() !== '') {
             return html;
         }
         return (
