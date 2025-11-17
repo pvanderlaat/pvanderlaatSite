@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { makePostRequest } from '../callApi/Fetch';
 
 // Unstyled button that wraps children and shows a dialog with a form on click to update the field.
