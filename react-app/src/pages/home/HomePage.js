@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Home as HomeIcon, FileText, Briefcase, ChevronLeft } from 'lucide-react';
 import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
