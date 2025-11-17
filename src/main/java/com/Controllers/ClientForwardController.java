@@ -66,8 +66,6 @@ public class ClientForwardController {
         }
     }
 
-    // TODO - investigate issue with deep linking to project details page when running locally.
-
     /**
      * Handle the requests that should be forwarded to react.
      */
