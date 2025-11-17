@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { makePostRequest } from '../callApi/Fetch';
 
 // Unstyled button that wraps children and shows a dialog with a form on click to update the field.
-export const EditFieldWrapper = ({ startCallback, html, table, id, field, fieldText, endCallback }) => {
+export const EditFieldWrapper = ({ startCallback, endpoint, html, table, id, field, fieldText, endCallback }) => {
     const [open, setOpen] = useState(false);
     const [formValue, setFormValue] = useState(fieldText);
 
@@ -14,7 +14,7 @@ export const EditFieldWrapper = ({ startCallback, html, table, id, field, fieldT
         startCallback();
         
         const sqlQuery = `UPDATE ${table} SET ${field} = '${formValue}' WHERE ${id};`
-        const newData = await makePostRequest(table, sqlQuery);
+        const newData = await makePostRequest(endpoint, table, sqlQuery);
 
         endCallback(newData);
         handleClose();

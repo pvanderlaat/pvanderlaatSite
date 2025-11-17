@@ -34,6 +34,7 @@ export const ResumePage = () => {
             startCallback={() => {
                 setIsLoading(true);
             }}
+            endpoint={"resume"}
             html={html}
             table={tableKey}
             id={id}

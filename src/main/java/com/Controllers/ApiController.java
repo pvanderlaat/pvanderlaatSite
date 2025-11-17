@@ -49,7 +49,7 @@ public class ApiController {
 			case "resume":
 				Resume.writeDataToResume(sqlToExecute);
 				return Resume.getDataForResume();
-			case "projects":
+			case "projects", "projectTechnologies":
 				Projects.writeDataToProjects(sqlToExecute);
 				return Projects.getDataForProjects();
 			default:

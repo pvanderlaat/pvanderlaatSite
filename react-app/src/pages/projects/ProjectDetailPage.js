@@ -35,6 +35,7 @@ export const ProjectDetailPage = () => {
         startCallback={() => {
             setIsLoading(true);
         }}
+        endpoint={"projects"}
         html={html}
         table={tableKey}
         id={id}

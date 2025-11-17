@@ -4,8 +4,8 @@ function getApiPath(key) {
     return (process.env.NODE_ENV == "development" ? "http://localhost:8080/" : "") + "api/" + key;
 }
 
-export async function makePostRequest(key, sqlData) {
-    const path = getApiPath(key);
+export async function makePostRequest(endpoint, key, sqlData) {
+    const path = getApiPath(endpoint);
 
     // Send form-encoded body so ApiController.java can read the "sql" or "sqlQuery" param
     const bodyParams = new URLSearchParams();
