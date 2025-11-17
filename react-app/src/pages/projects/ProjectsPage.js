@@ -4,7 +4,6 @@ import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom'
 import GlobalData from '../../globalData/GlobalData';
 import { makeGetRequest } from '../../callApi/Fetch';
 import { LoadingMask } from '../../components/LoadingMask';
-import { EditFieldWrapper } from '../../components/EditFieldWrapper';
 
 // Component for the Projects page. Uses Link components.
 export const ProjectsPage = () => {

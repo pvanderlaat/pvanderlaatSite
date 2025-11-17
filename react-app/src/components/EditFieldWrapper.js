@@ -14,7 +14,7 @@ export const EditFieldWrapper = ({ startCallback, html, table, id, field, fieldT
         startCallback();
         
         const sqlQuery = `UPDATE ${table} SET ${field} = '${formValue}' WHERE ${id};`
-        const newData = await makePostRequest("resume", sqlQuery);
+        const newData = await makePostRequest(table, sqlQuery);
 
         endCallback(newData);
         handleClose();
