@@ -12,7 +12,7 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, id, fie
     const handleSubmit = async (e) => {
         e.preventDefault();
         startCallback();
-        
+
         const sqlQuery = `UPDATE ${table} SET ${field} = '${formValue}' WHERE ${id};`
         const newData = await makePostRequest(endpoint, sqlQuery);
 
@@ -21,30 +21,30 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, id, fie
     };
 
     const content = () => {
-        if (html.props.children.trim() !== '') {
-            return html;
-        }
-        return (
-            <div
-                style={{
-                    background: '#222',
-                    color: '#bbb',
-                    fontStyle: 'italic',
-                    animation: 'flashGray 2s infinite',
-                }}
-            >
-                Empty {field}
-                <style>
-                {`
+        if (html.props.children === null || html.props.children.trim() === '') {
+            return (
+                <div
+                    style={{
+                        background: '#222',
+                        color: '#bbb',
+                        fontStyle: 'italic',
+                        animation: 'flashGray 2s infinite',
+                    }}
+                >
+                    Empty {field}
+                    <style>
+                        {`
                 @keyframes flashGray {
                     0% { opacity: 1; }
                     50% { opacity: 0.4; }
                     100% { opacity: 0.9; }
                 }
                 `}
-                </style>
-            </div>
-        );
+                    </style>
+                </div>
+            );
+        }
+        return html;
     };
 
     return (
