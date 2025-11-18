@@ -55,7 +55,7 @@ export const HomePage = () => {
                 fieldText={resumeData.title}
             />
             <BaseFieldWrapper
-                html={<p className="max-w-xl text-lg text-gray-300 leading-relaxed">{resumeData.shortSummary}</p>}
+                html={<p className="max-w-xl text-lg text-gray-300 leading-relaxed text-center">{resumeData.shortSummary}</p>}
                 tableKey={resumeKey}
                 id="resume_id = 1"
                 field="shortSummary"
