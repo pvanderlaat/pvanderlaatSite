@@ -1,7 +1,7 @@
 import { makePostRequest } from '../callApi/Fetch';
 
 // Small red delete button with a minus icon that requests delete via structured params
-export const DeleteButton = ({ onStart, endpoint, table, idField, idValue, onSuccess }) => {
+export const DeleteButton = ({ onStart, endpoint, table, idField, idValue, idField2, idValue2, onSuccess }) => {
     const handleDelete = async () => {
         if (onStart) {
             onStart();
@@ -11,6 +11,8 @@ export const DeleteButton = ({ onStart, endpoint, table, idField, idValue, onSuc
             table: table,
             idField: idField,
             idValue: idValue,
+            idField2: idField2,
+            idValue2: idValue2,
         };
         const result = await makePostRequest(endpoint, params);
         if (onSuccess) {

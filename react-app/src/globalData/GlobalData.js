@@ -13,8 +13,6 @@ export default class GlobalData {
     }
 
     static storeToGlobalData(data, key) {
-        if (!(key in this.globalData)) {
-            this.globalData[key] = data[key];
-        }
+        this.globalData[key] = data[key];
     }
 }

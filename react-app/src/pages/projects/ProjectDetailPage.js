@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Home as HomeIcon, FileText, Briefcase, ChevronLeft } from 'lucide-react';
 import { DeleteButton } from '../../components/DeleteButton';
+import { AddButton } from '../../components/AddButton';
 import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
 import { makeGetRequest } from '../../callApi/Fetch';
@@ -13,7 +14,9 @@ export const ProjectDetailPage = () => {
   const projectTechKey = "projectTechnologies";
   const [projectsData, setProjectsData] = useState(GlobalData.getFromGlobalData(projectsKey));
   const { projectId } = useParams();
+  console.log("ProjectDetailPage projectId:", projectId);
   const [project, setProject] = useState(projectsData ? projectsData.find(p => p.project_id == projectId) : null);
+  console.log("ProjectDetailPage project:", project);
   const [isLoading, setIsLoading] = useState(!project);
 
   function updateProjectFromData(data) {
@@ -103,39 +106,57 @@ export const ProjectDetailPage = () => {
         fieldText={project.short_description}
       />
       <div className="mt-8">
-        <h3 className="text-2xl font-semibold text-teal-400 mb-4">Technologies Used</h3>
+        <div className="flex flex-row space-x-4">
+          <h3 className="text-2xl font-semibold text-teal-400 mb-4">Technologies Used</h3>
+          <AddButton
+              onStart={() => {
+                  setIsLoading(true);
+              }}
+              endpoint={projectTechKey}
+              table={projectTechKey}
+              idField="project_id"
+              idValue={project.project_id}
+              onSuccess={async () => {
+                  await fetchProjectsDataFromServer();
+              }}
+          />
+        </div>
         <div className="flex flex-wrap gap-2">
-          {project.technologies.split(',').map((tech, index) => (
-            <div>
-              <DeleteButton
+          {project.technologies.split(',').map((tech, index) => {
+            if (tech === null || tech.trim() === '') return null;
+            return (
+              <div>
+                <DeleteButton
                   onStart={() => {
-                      setIsLoading(true);
+                    setIsLoading(true);
                   }}
                   endpoint={projectTechKey}
                   table={projectTechKey}
                   idField="project_id"
                   idValue={project.project_id}
-                  onSuccess={(newData) => {
-                    updateProjectFromData(newData);
-                    setIsLoading(false);
+                  idField2="technology_name"
+                  idValue2={tech.trim()}
+                  onSuccess={async () => {
+                    await fetchProjectsDataFromServer();
                   }}
-              />
-              <BaseFieldWrapper
-                html={
-                  <span key={index} className="bg-teal-500 text-white px-4 py-2 rounded-full font-medium">
-                    {tech.trim()}
-                  </span>
-                }
-                tableKey={projectTechKey}
-                idField="project_id"
-                idValue={project.project_id}
-                idField2="technology_name"
-                idValue2={tech.trim()}
-                field="technology_name"
-                fieldText={tech.trim()}
-              />
-            </div>
-          ))}
+                />
+                <BaseFieldWrapper
+                  html={
+                    <span key={index} className="bg-teal-500 text-white px-4 py-2 rounded-full font-medium">
+                      {tech.trim()}
+                    </span>
+                  }
+                  tableKey={projectTechKey}
+                  idField="project_id"
+                  idValue={project.project_id}
+                  idField2="technology_name"
+                  idValue2={tech.trim()}
+                  field="technology_name"
+                  fieldText={tech.trim()}
+                />
+              </div>
+            )
+          })}
         </div>
       </div>
     </div>

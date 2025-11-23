@@ -44,6 +44,7 @@ public class Database {
             System.err.println("Database connection is null in executeUpdatePrepared");
             return -1;
         }
+        System.out.println("Executing prepared update: " + sql + " with params: " + params);
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             if (params != null) {
                 for (int i = 0; i < params.size(); i++) {

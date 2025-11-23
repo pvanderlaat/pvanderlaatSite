@@ -82,18 +82,31 @@ public class Projects {
                     String table = params.get("table");
                     if (table == null) return;
                     String tableLower = table.toLowerCase();
-                    if ("projecttechnologies".equals(tableLower) || "project_technologies".equals(tableLower) || "projecttechnologies".equals(tableLower)) {
+                    if ("projecttechnologies".equals(tableLower) || "project_technologies".equals(tableLower)) {
                         // add technology: expect project_id and technology_name
-                        String projectId = params.get("project_id");
-                        String technology = params.get("technology_name");
-                        if (projectId == null || technology == null) {
-                            System.err.println("Missing params for inserting project technology");
+                        String projectId = params.get("idValue");
+                        if (projectId == null) {
+                            System.err.println("Missing projectId for inserting project technology");
                             return;
                         }
-                        String sql = "INSERT INTO ProjectTechnologies (project_id, technology_name) VALUES (?, ?);";
+                        String sql = "INSERT INTO ProjectTechnologies (project_id, technology_name) VALUES (?, 'Default technology name');";
                         java.util.List<Object> p = new java.util.ArrayList<>();
                         try { p.add(Integer.parseInt(projectId)); } catch (NumberFormatException nfe) { p.add(projectId); }
-                        p.add(technology);
+                        Database.executeUpdatePrepared(sql, p);
+                        return;
+                    }
+                    if ("projects".equals(tableLower)) {
+                        // insert a new project with minimal fields
+                        String title = params.getOrDefault("title", "New Project");
+                        String category = params.getOrDefault("category", "Uncategorized");
+                        String shortDescription = params.getOrDefault("short_description", "Default short description");
+                        String longDescription = params.getOrDefault("long_description", "Default long description");
+                        String sql = "INSERT INTO Projects (title, category, short_description, long_description) VALUES (?, ?, ?, ?);";
+                        java.util.List<Object> p = new java.util.ArrayList<>();
+                        p.add(title);
+                        p.add(category);
+                        p.add(shortDescription);
+                        p.add(longDescription);
                         Database.executeUpdatePrepared(sql, p);
                         return;
                     }
@@ -128,10 +141,10 @@ public class Projects {
                 p.title,
                 p.category,
                 p.short_description,
-            GROUP_CONCAT(pt.technology_name, ', ') AS technologies
+            IFNULL(GROUP_CONCAT(pt.technology_name, ', '), '') AS technologies
             FROM
                 Projects p
-            JOIN
+            LEFT JOIN
                 ProjectTechnologies pt ON p.project_id = pt.project_id
             GROUP BY p.project_id, p.title, p.category, p.short_description;
         """);
@@ -148,10 +161,10 @@ public class Projects {
                 p.title,
                 p.category,
                 p.short_description,
-            GROUP_CONCAT(pt.technology_name, ', ') AS technologies
+            IFNULL(GROUP_CONCAT(pt.technology_name, ', '), '') AS technologies
             FROM
                 Projects p
-            JOIN
+            LEFT JOIN
                 ProjectTechnologies pt ON p.project_id = pt.project_id
             WHERE
                 p.project_id = """ + id + """
