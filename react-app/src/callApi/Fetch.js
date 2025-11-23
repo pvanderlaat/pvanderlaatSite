@@ -4,8 +4,8 @@ function getApiPath(key) {
     return (process.env.NODE_ENV == "development" ? "http://localhost:8080" : "") + "/api/" + key;
 }
 
-export async function makePostRequest(key, sqlData) {
-    return await fetchWithOptions("POST", key, sqlData);
+export async function makePostRequest(key, bodyData) {
+    return await fetchWithOptions("POST", key, bodyData);
 }
 
 // TODO: Implement these methods on the FE and BE.
@@ -17,13 +17,19 @@ export async function makePostRequest(key, sqlData) {
 //     return await fetchWithOptions("DELETE", key, sqlData);
 // }
 
-async function fetchWithOptions(method, key, sqlQuery) {
+async function fetchWithOptions(method, key, bodyData) {
     const path = getApiPath(key);
 
-    // Send form-encoded body so ApiController.java can read the "sql" or "sqlQuery" param
+    // Build form-encoded body from structured params (object expected).
     const bodyParams = new URLSearchParams();
-    // assume sqlData is a string containing the SQL to execute
-    bodyParams.append("sqlQuery", sqlQuery);
+    if (!bodyData || typeof bodyData !== 'object') {
+        throw new Error('makePostRequest expects an object of parameters (structured API)');
+    }
+    Object.keys(bodyData).forEach(k => {
+        if (bodyData[k] !== undefined && bodyData[k] !== null) {
+            bodyParams.append(k, String(bodyData[k]));
+        }
+    });
 
     const apiResponse = await fetch(path, {
         method: method,

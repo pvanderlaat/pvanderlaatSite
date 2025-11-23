@@ -1,13 +1,18 @@
-import { makeDeleteRequest, makePostRequest } from '../callApi/Fetch';
+import { makePostRequest } from '../callApi/Fetch';
 
-// Small red delete button with a minus icon that sends a DELETE SQL request
+// Small red delete button with a minus icon that requests delete via structured params
 export const DeleteButton = ({ onStart, endpoint, table, idField, idValue, onSuccess }) => {
     const handleDelete = async () => {
         if (onStart) {
             onStart();
         }
-        const sqlQuery = `DELETE FROM ${table} WHERE ${idField} = ${idValue};`;
-        const result = await makePostRequest(endpoint, sqlQuery);
+        const params = {
+            operation: 'delete',
+            table: table,
+            idField: idField,
+            idValue: idValue,
+        };
+        const result = await makePostRequest(endpoint, params);
         if (onSuccess) {
             onSuccess(result);
         }

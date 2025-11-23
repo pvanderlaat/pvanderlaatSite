@@ -31,7 +31,7 @@ export const ResumePage = () => {
 
     useEffect(() => { if (!resumeData) fetchResumeDataFromServer() }, []);
 
-    const BaseFieldWrapper = ({ html, tableKey, id, field, fieldText }) => (
+    const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText }) => (
         <EditFieldWrapper
             startCallback={() => {
                 setIsLoading(true);
@@ -39,7 +39,8 @@ export const ResumePage = () => {
             endpoint={"resume"}
             html={html}
             table={tableKey}
-            id={id}
+            idField={idField}
+            idValue={idValue}
             field={field}
             fieldText={fieldText}
             endCallback={(newResumeData) => {
@@ -61,7 +62,8 @@ export const ResumePage = () => {
                         <BaseFieldWrapper
                             html={<p className="text-gray-300 leading-relaxed">{resumeData.summary}</p>}
                             tableKey={resumeKey}
-                            id="resume_id = 1"
+                            idField="resume_id"
+                            idValue={1}
                             field="summary"
                             fieldText={resumeData.summary}
                         />
@@ -73,10 +75,10 @@ export const ResumePage = () => {
                                 onStart={() => {
                                     setIsLoading(true);
                                 }}
-                                endpoint="resume" 
-                                table="x" 
-                                idField="x"
-                                idValue="x"
+                                endpoint="resume"
+                                table="experience"
+                                idField="experience_id"
+                                idValue={null}
                                 onSuccess={(newData) => {
                                     setResumeData(newData);
                                     setIsLoading(false);
@@ -102,14 +104,16 @@ export const ResumePage = () => {
                                     <BaseFieldWrapper
                                         html={<h4 className="text-xl font-bold text-white">{exp.role}</h4>}
                                         tableKey={experienceKey}
-                                        id={`experience_id = ${exp.experience_id}`}
+                                        idField="experience_id"
+                                        idValue={exp.experience_id}
                                         field="role"
                                         fieldText={exp.role}
                                     />
                                     <BaseFieldWrapper
                                         html={<span className="text-gray-400 text-sm">{exp.duration}</span>}
                                         tableKey={experienceKey}
-                                        id={`experience_id = ${exp.experience_id}`}
+                                        idField="experience_id"
+                                        idValue={exp.experience_id}
                                         field="duration"
                                         fieldText={exp.duration}
                                     />
@@ -117,14 +121,16 @@ export const ResumePage = () => {
                                 <BaseFieldWrapper
                                     html={<p className="text-lg text-gray-300">{exp.company}</p>}
                                     tableKey={experienceKey}
-                                    id={`experience_id = ${exp.experience_id}`}
+                                    idField="experience_id"
+                                    idValue={exp.experience_id}
                                     field="company"
                                     fieldText={exp.company}
                                 />
                                 <BaseFieldWrapper
                                     html={<p className="mt-2 text-gray-400">{exp.description}</p>}
                                     tableKey={experienceKey}
-                                    id={`experience_id = ${exp.experience_id}`}
+                                    idField="experience_id"
+                                    idValue={exp.experience_id}
                                     field="description"
                                     fieldText={exp.description}
                                 />
@@ -138,21 +144,24 @@ export const ResumePage = () => {
                                 <BaseFieldWrapper
                                     html={<h4 className="text-xl font-bold text-white">{edu.degree}</h4>}
                                     tableKey={educationKey}
-                                    id={`education_id = ${edu.education_id}`}
+                                    idField="education_id"
+                                    idValue={edu.education_id}
                                     field="degree"
                                     fieldText={edu.degree}
                                 />
                                 <BaseFieldWrapper
                                     html={<p className="text-lg text-gray-300">{edu.school}</p>}
                                     tableKey={educationKey}
-                                    id={`education_id = ${edu.education_id}`}
+                                    idField="education_id"
+                                    idValue={edu.education_id}
                                     field="school"
                                     fieldText={edu.school}
                                 />
                                 <BaseFieldWrapper
                                     html={<p className="mt-2 text-gray-400">{edu.duration}</p>}
                                     tableKey={educationKey}
-                                    id={`education_id = ${edu.education_id}`}
+                                    idField="education_id"
+                                    idValue={edu.education_id}
                                     field="duration"
                                     fieldText={edu.duration}
                                 />

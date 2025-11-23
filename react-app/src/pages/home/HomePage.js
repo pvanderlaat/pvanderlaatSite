@@ -20,15 +20,16 @@ export const HomePage = () => {
     }
     useEffect(() => { if (!resumeData) fetchResumeDataFromServer() }, []);
 
-    const BaseFieldWrapper = ({ html, tableKey, id, field, fieldText }) => (
-            <EditFieldWrapper
+    const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText }) => (
+        <EditFieldWrapper
                 startCallback={() => {
                     setIsLoading(true);
                 }}
                 endpoint={resumeKey}
                 html={html}
                 table={tableKey}
-                id={id}
+          idField={idField}
+          idValue={idValue}
                 field={field}
                 fieldText={fieldText}
                 endCallback={(newResumeData) => {
@@ -50,14 +51,16 @@ export const HomePage = () => {
             <BaseFieldWrapper
                 html={<p className="text-2xl text-teal-400 font-semibold mb-4">{resumeData.title}</p>}
                 tableKey={resumeKey}
-                id="resume_id = 1"
+              idField="resume_id"
+              idValue={1}
                 field="title"
                 fieldText={resumeData.title}
             />
             <BaseFieldWrapper
                 html={<p className="max-w-xl text-lg text-gray-300 leading-relaxed text-center">{resumeData.shortSummary}</p>}
                 tableKey={resumeKey}
-                id="resume_id = 1"
+              idField="resume_id"
+              idValue={1}
                 field="shortSummary"
                 fieldText={resumeData.shortSummary}
             />

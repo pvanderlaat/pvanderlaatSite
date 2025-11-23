@@ -1,7 +1,9 @@
-package com;
+package com.Controllers;
 
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
+import com.Data.Resume;
+import com.Data.Projects;
 
 @RestController
 @RequestMapping("/api")
@@ -32,25 +34,23 @@ public class ApiController {
 
 	/**
 	 * Accept POST requests to /api, /api/ or /api/{suffix}.
-	 * Accepts form data parameters: either "sql" or "sqlQuery" key
-	 * whose value is the SQL string to execute via Database.writeSqlQuery.
+	 * Expects structured form parameters describing the operation (operation, table, idField, idValue, etc.).
 	 */
 	@PostMapping({ "", "/", "/{suffix}", "/{suffix}/{project_id}" })
 	public Object handleApiPost(@PathVariable(required = false) String suffix,
-			@RequestParam(required = false, name = "sql") String sql,
-			@RequestParam(required = false, name = "sqlQuery") String sqlQuery) {
-		String sqlToExecute = sql != null ? sql : sqlQuery;
-
-		if (sqlToExecute == null || sqlToExecute.isBlank()) {
-			return Map.of("error", "Missing 'sql' or 'sqlQuery' parameter");
+			@RequestParam Map<String, String> params) {
+		// Structured param handling for endpoints
+		if (suffix == null) {
+			return Map.of("error", "Missing endpoint suffix");
 		}
 
 		switch (suffix) {
 			case "resume":
-				Resume.writeDataToResume(sqlToExecute);
+				Resume.writeDataToResume(params);
 				return Resume.getDataForResume();
-			case "projects", "projectTechnologies":
-				Projects.writeDataToProjects(sqlToExecute);
+			case "projects":
+			case "projectTechnologies":
+				Projects.writeDataToProjects(params);
 				return Projects.getDataForProjects();
 			default:
 				return Map.of("error", "Unknown API endpoint");

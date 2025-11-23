@@ -1,10 +1,4 @@
-package com;
-
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.context.annotation.Bean;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+package com.Data;
 
 import java.sql.*;
 import java.util.*;
@@ -41,6 +35,28 @@ public class Database {
         }
     }
 
+    /**
+     * Execute a parameterized update (INSERT/UPDATE/DELETE) using a PreparedStatement.
+     * Returns number of affected rows, or -1 on error.
+     */
+    public static int executeUpdatePrepared(String sql, java.util.List<Object> params) {
+        if (connection == null) {
+            System.err.println("Database connection is null in executeUpdatePrepared");
+            return -1;
+        }
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            if (params != null) {
+                for (int i = 0; i < params.size(); i++) {
+                    ps.setObject(i + 1, params.get(i));
+                }
+            }
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            System.err.println("Database Error during executeUpdatePrepared: " + e.getMessage());
+            return -1;
+        }
+    }
+
     public static Map<String, Object> getSqlQueryForSingleRow(String sqlQuery) {
         Map<String, Object> res = new HashMap<String, Object>();
         ArrayList<Map<String, String>> dataForSingleRow = getSqlQuery(sqlQuery);
@@ -56,7 +72,6 @@ public class Database {
             // System.out.println("Executing sql query: " + sqlQuery);
             ResultSet resultSet = statement.executeQuery(sqlQuery);
             
-            int rowCount = 0;
             while (resultSet.next()) {
                 // Get metadata to determine column count and names
                 ResultSetMetaData metaData = resultSet.getMetaData();
@@ -75,7 +90,6 @@ public class Database {
                     result.put(columnName, columnValue);
                 }
                 data.add(result);
-                rowCount++;
             }
 
         } catch (SQLException e) {

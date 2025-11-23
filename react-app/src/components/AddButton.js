@@ -1,13 +1,20 @@
-import { makeDeleteRequest, makePostRequest } from '../callApi/Fetch';
+import { makePostRequest } from '../callApi/Fetch';
 
-// Small red delete button with a minus icon that sends a DELETE SQL request
+// Small green add button that requests an insert operation via structured params
 export const AddButton = ({ onStart, endpoint, table, idField, idValue, onSuccess }) => {
     const handleAdd = async () => {
         if (onStart) {
             onStart();
         }
-        const sqlQuery = `INSERT INTO experience (resume_id) VALUES (1);`;
-        const result = await makePostRequest(endpoint, sqlQuery);
+
+        const params = {
+            operation: 'insert',
+            table: table,
+            idField: idField,
+            idValue: idValue,
+        };
+
+        const result = await makePostRequest(endpoint, params);
         if (onSuccess) {
             onSuccess(result);
         }
