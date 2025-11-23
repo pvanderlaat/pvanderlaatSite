@@ -68,6 +68,10 @@ public class Resume {
                         Database.writeSqlQuery("INSERT INTO EXPERIENCE (resume_id) VALUES (1);");
                         return;
                     }
+                    else if ("skills".equalsIgnoreCase(table)) {
+                        Database.writeSqlQuery("INSERT INTO SKILLS (resume_id, label) VALUES (1, 'New Skill');");
+                        return;
+                    }
                     System.err.println("Insert not implemented for table: " + table);
                     return;
                 }

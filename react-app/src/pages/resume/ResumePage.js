@@ -210,12 +210,49 @@ export const ResumePage = () => {
                         ))}
                     </div>
                     <div>
-                        <h3 className="text-2xl font-semibold text-teal-400 mb-4">Skills</h3>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-row">
+                            <h3 className="text-2xl font-semibold text-teal-400 mb-4">Skills</h3>
+                            <AddButton
+                                onStart={() => {
+                                    setIsLoading(true);
+                                }}
+                                endpoint="resume"
+                                table="skills"
+                                onSuccess={async () => {
+                                    await fetchResumeDataFromServer();
+                                    setIsLoading(false);
+                                }}
+                            />
+                        </div>
+                        <div className="flex flex-wrap gap-4">
                             {resumeData.skills.map((skill, index) => (
-                                <span key={index} className="bg-teal-500 text-white px-4 py-2 rounded-full font-medium">
-                                    {skill.label}
-                                </span>
+                                <div>
+                                    <DeleteButton
+                                        onStart={() => {
+                                            setIsLoading(true);
+                                        }}
+                                        endpoint="resume" 
+                                        table="skills"
+                                        idField="skill_id"
+                                        idValue={skill.skill_id}
+                                        onSuccess={async () => {
+                                            await fetchResumeDataFromServer();
+                                            setIsLoading(false);
+                                        }}
+                                    />
+                                    <BaseFieldWrapper
+                                        html={
+                                            <span key={index} className="bg-teal-500 text-white px-4 py-2 rounded-full font-medium">
+                                                {skill.label}
+                                            </span>
+                                        }
+                                        tableKey="skills"
+                                        idField="skill_id"
+                                        idValue={skill.skill_id}
+                                        field="label"
+                                        fieldText={skill.label}
+                                    />
+                                </div>
                             ))}
                         </div>
                     </div>
