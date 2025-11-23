@@ -1,10 +1,19 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import GlobalData from '../globalData/GlobalData';
+import { useLocation } from 'react-router-dom';
 import { makePostRequest } from '../callApi/Fetch';
 
 // Unstyled button that wraps children and shows a dialog with a form on click to update the field.
 export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField, idValue, idField2, idValue2, field, fieldText, endCallback }) => {
     const [open, setOpen] = useState(false);
     const [formValue, setFormValue] = useState(fieldText);
+
+    const [hasBearerToken, setHasBearerToken] = useState(GlobalData.hasBearerToken());
+    const location = useLocation();
+    useEffect(() => {
+        setHasBearerToken(GlobalData.hasBearerToken());
+    }, [location]);
+
 
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
@@ -31,6 +40,10 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField
         endCallback(newData);
         handleClose();
     };
+    
+    if (!hasBearerToken) {
+        return html;
+    }
 
     const content = () => {
         if (html.props.children === null || html.props.children === undefined || html.props.children.trim() === '') {

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { makePostRequest } from '../callApi/Fetch';
+import GlobalData from '../globalData/GlobalData';
 
 // Small green add button that requests an insert operation via structured params
 export const AddButton = ({ onStart, endpoint, table, idField, idValue, onSuccess }) => {
@@ -19,6 +21,10 @@ export const AddButton = ({ onStart, endpoint, table, idField, idValue, onSucces
             onSuccess(result);
         }
     };
+
+    if (!GlobalData.hasBearerToken()) {
+        return null;
+    }
 
     return (
         <button

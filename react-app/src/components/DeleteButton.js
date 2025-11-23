@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { makePostRequest } from '../callApi/Fetch';
+import GlobalData from '../globalData/GlobalData';
 
 // Small red delete button with a minus icon that requests delete via structured params
 export const DeleteButton = ({ onStart, endpoint, table, idField, idValue, idField2, idValue2, onSuccess }) => {
@@ -19,6 +21,10 @@ export const DeleteButton = ({ onStart, endpoint, table, idField, idValue, idFie
             onSuccess(result);
         }
     };
+
+    if (!GlobalData.hasBearerToken()) {
+        return null;
+    }
 
     return (
         <button
