@@ -33,7 +33,7 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField
     };
 
     const content = () => {
-        if (html.props.children === null || html.props.children.trim() === '') {
+        if (html.props.children === null || html.props.children === undefined || html.props.children.trim() === '') {
             return (
                 <div
                     style={{

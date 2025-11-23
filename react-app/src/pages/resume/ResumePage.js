@@ -13,13 +13,45 @@ export const ResumePage = () => {
     const resumeKey = "resume";
     const experienceKey = "experience";
     const educationKey = "education";
-    const [resumeData, setResumeData] = useState(GlobalData.getFromGlobalData(resumeKey));
+    // Helper: sort experiences by integer `order_text`. Invalid / missing values go to the bottom.
+    const sortResumeExperience = (resume) => {
+        if (!resume) return resume;
+        const experiences = Array.isArray(resume.experience) ? [...resume.experience] : [];
+        const isIntegerString = (val) => {
+            if (val === null || val === undefined) return false;
+            if (typeof val === 'number') return Number.isInteger(val);
+            const s = String(val).trim();
+            return /^-?\d+$/.test(s);
+        };
+
+        const valid = [];
+        const invalid = [];
+        experiences.forEach((exp) => {
+            if (isIntegerString(exp?.order_text)) {
+                const parsed = parseInt(String(exp.order_text).trim(), 10);
+                valid.push({ ...exp, __order: parsed });
+            } else {
+                invalid.push(exp);
+            }
+        });
+        valid.sort((a, b) => a.__order - b.__order);
+        const sorted = valid.map((e) => {
+            const copy = { ...e };
+            delete copy.__order;
+            return copy;
+        }).concat(invalid);
+        return { ...resume, experience: sorted };
+    };
+
+    const initialResume = GlobalData.getFromGlobalData(resumeKey);
+    const [resumeData, setResumeData] = useState(() => sortResumeExperience(initialResume));
+    const applySortedResume = (newData) => setResumeData(sortResumeExperience(newData));
     const [isLoading, setIsLoading] = useState(!resumeData);
 
     async function makeCallToServer(callback) {
         setIsLoading(true);
         const newResumeData = await callback();
-        setResumeData(newResumeData);
+        applySortedResume(newResumeData);
         setIsLoading(false);
         return newResumeData;
     }
@@ -44,7 +76,7 @@ export const ResumePage = () => {
             field={field}
             fieldText={fieldText}
             endCallback={(newResumeData) => {
-                setResumeData(newResumeData);
+                applySortedResume(newResumeData);
                 setIsLoading(false);
             }}
         />
@@ -80,7 +112,7 @@ export const ResumePage = () => {
                                 idField="experience_id"
                                 idValue={null}
                                 onSuccess={(newData) => {
-                                    setResumeData(newData);
+                                    applySortedResume(newData);
                                     setIsLoading(false);
                                 }}
                             />
@@ -96,7 +128,7 @@ export const ResumePage = () => {
                                     idField="experience_id"
                                     idValue={exp.experience_id}
                                     onSuccess={(newData) => {
-                                        setResumeData(newData);
+                                        applySortedResume(newData);
                                         setIsLoading(false);
                                     }}
                                 />
@@ -133,6 +165,15 @@ export const ResumePage = () => {
                                     idValue={exp.experience_id}
                                     field="description"
                                     fieldText={exp.description}
+                                />
+                                {/* TODO: Hide this when not authenticated */}
+                                <BaseFieldWrapper
+                                    html={<p className="mt-2 text-gray-400">{exp.order_text}</p>}
+                                    tableKey={experienceKey}
+                                    idField="experience_id"
+                                    idValue={exp.experience_id}
+                                    field="order_text"
+                                    fieldText={exp.order_text}
                                 />
                             </div>
                         ))}
