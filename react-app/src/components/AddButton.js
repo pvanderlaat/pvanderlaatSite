@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { makePostRequest } from '../callApi/Fetch';
 import GlobalData from '../globalData/GlobalData';
 
