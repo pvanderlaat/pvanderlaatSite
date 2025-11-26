@@ -121,7 +121,7 @@ export const ProjectDetailPage = () => {
               }}
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-4">
           {project.technologies.split(',').map((tech, index) => {
             if (tech === null || tech.trim() === '') return null;
             return (
