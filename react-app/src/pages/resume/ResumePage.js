@@ -63,7 +63,7 @@ export const ResumePage = () => {
 
     useEffect(() => { if (!resumeData) fetchResumeDataFromServer() }, []);
 
-    const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText }) => (
+    const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText, adminOnly }) => (
         <EditFieldWrapper
             startCallback={() => {
                 setIsLoading(true);
@@ -79,6 +79,7 @@ export const ResumePage = () => {
                 applySortedResume(newResumeData);
                 setIsLoading(false);
             }}
+            adminOnly={adminOnly}
         />
     );
 
@@ -166,7 +167,6 @@ export const ResumePage = () => {
                                     field="description"
                                     fieldText={exp.description}
                                 />
-                                {/* TODO: Hide this when not authenticated */}
                                 <BaseFieldWrapper
                                     html={<p className="mt-2 text-gray-400">{exp.order_text}</p>}
                                     tableKey={experienceKey}
@@ -174,6 +174,7 @@ export const ResumePage = () => {
                                     idValue={exp.experience_id}
                                     field="order_text"
                                     fieldText={exp.order_text}
+                                    adminOnly={true}
                                 />
                             </div>
                         ))}

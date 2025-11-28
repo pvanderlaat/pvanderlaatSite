@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { makePostRequest } from '../callApi/Fetch';
 
 // Unstyled button that wraps children and shows a dialog with a form on click to update the field.
-export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField, idValue, idField2, idValue2, field, fieldText, endCallback }) => {
+export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField, idValue, idField2, idValue2, field, fieldText, endCallback, adminOnly = false }) => {
     const [open, setOpen] = useState(false);
     const [formValue, setFormValue] = useState(fieldText);
 
@@ -14,6 +14,10 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField
         setHasBearerToken(GlobalData.hasBearerToken());
     }, [location]);
 
+    // If adminOnly is true and user is not authenticated, hide the field completely
+    if (adminOnly && !hasBearerToken) {
+        return null;
+    }
 
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
