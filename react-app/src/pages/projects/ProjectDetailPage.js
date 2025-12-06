@@ -34,7 +34,7 @@ export const ProjectDetailPage = () => {
   }
   useEffect(() => { if (!projectsData) fetchProjectsDataFromServer() }, []);
 
-  const BaseFieldWrapper = ({ html, tableKey, idField, idValue, idField2, idValue2, field, fieldText }) => (
+  const BaseFieldWrapper = ({ html, tableKey, idField, idValue, idField2, idValue2, field, fieldText, adminOnly }) => (
     <EditFieldWrapper
       startCallback={() => {
         setIsLoading(true);
@@ -52,6 +52,7 @@ export const ProjectDetailPage = () => {
         updateProjectFromData(newData);
         setIsLoading(false);
       }}
+      adminOnly={adminOnly}
     />
   );
 
