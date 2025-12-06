@@ -141,12 +141,13 @@ public class Projects {
                 p.title,
                 p.category,
                 p.short_description,
+                p.long_description,
             IFNULL(GROUP_CONCAT(pt.technology_name, ', '), '') AS technologies
             FROM
                 Projects p
             LEFT JOIN
                 ProjectTechnologies pt ON p.project_id = pt.project_id
-            GROUP BY p.project_id, p.title, p.category, p.short_description;
+            GROUP BY p.project_id, p.title, p.category, p.short_description, p.long_description;
         """);
         
         data.put("projects", projectsData);
@@ -161,6 +162,7 @@ public class Projects {
                 p.title,
                 p.category,
                 p.short_description,
+                p.long_description,
             IFNULL(GROUP_CONCAT(pt.technology_name, ', '), '') AS technologies
             FROM
                 Projects p
@@ -168,7 +170,7 @@ public class Projects {
                 ProjectTechnologies pt ON p.project_id = pt.project_id
             WHERE
                 p.project_id = """ + id + """
-            GROUP BY p.project_id, p.title, p.category, p.short_description;
+            GROUP BY p.project_id, p.title, p.category, p.short_description, p.long_description;
         """);
         
         data.put("projects", projectsData);

@@ -104,6 +104,15 @@ export const ProjectDetailPage = () => {
         idValue={project.project_id}
         field="short_description"
         fieldText={project.short_description}
+        adminOnly={true}
+      />
+      <BaseFieldWrapper
+        html={<p className="mt-6 text-gray-300 leading-relaxed">{project.long_description}</p>}
+        tableKey={projectsKey}
+        idField="project_id"
+        idValue={project.project_id}
+        field="long_description"
+        fieldText={project.long_description}
       />
       <div className="mt-8">
         <div className="flex flex-row space-x-4">
