@@ -7,6 +7,7 @@ import { LoadingMask } from '../../components/LoadingMask';
 import { EditFieldWrapper } from '../../components/EditFieldWrapper';
 import { DeleteButton } from '../../components/DeleteButton';
 import { AddButton } from '../../components/AddButton';
+import FileUploadComponent from '../../components/FileUploadComponent';
 
 // Component for the Resume page.
 export const ResumePage = () => {
@@ -90,6 +91,7 @@ export const ResumePage = () => {
             <div>
                 <div className="max-w-[90vw] mx-auto p-6 md:p-8 lg:p-10 bg-gray-800 rounded-xl shadow-2xl mt-24 mb-10">
                     <h2 className="text-4xl font-bold text-white mb-6 border-b-2 border-teal-500 pb-2">Resume</h2>
+                    <FileUploadComponent />
                     <div className="mb-8">
                         <h3 className="text-2xl font-semibold text-teal-400 mb-2">Summary</h3>
                         <BaseFieldWrapper

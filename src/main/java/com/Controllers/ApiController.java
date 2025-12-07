@@ -1,7 +1,15 @@
 package com.Controllers;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.FileSystemResource;
 import java.util.Map;
+import java.io.File;
+import java.io.IOException;
 import com.Data.Resume;
 import com.Data.Projects;
 
@@ -19,6 +27,24 @@ public class ApiController {
 		switch (suffix) {
 			case "resume":
 				return Resume.getDataForResume();
+			case "resumepdf":
+				File pdfFile = new File("/resume/resume.pdf");
+				
+				if (!pdfFile.exists()) {
+					return ResponseEntity.ok()
+							.contentType(MediaType.APPLICATION_JSON)
+							.body(Map.of("message", "no pdf found"));
+				}
+				
+				Resource resource = new FileSystemResource(pdfFile);
+				
+				HttpHeaders headers = new HttpHeaders();
+				headers.setContentType(MediaType.APPLICATION_PDF);
+				headers.setContentDispositionFormData("inline", "resume.pdf");
+				
+				return ResponseEntity.ok()
+						.headers(headers)
+						.body(resource);
 			case "projects":
 				if (projectId == null || projectId.isBlank()) {
 					return Projects.getDataForProjects();
@@ -38,7 +64,8 @@ public class ApiController {
 	 */
 	@PostMapping({ "", "/", "/{suffix}", "/{suffix}/{project_id}" })
 	public Object handleApiPost(@PathVariable(required = false) String suffix,
-			@RequestParam Map<String, String> params) {
+			@RequestParam(required = false) Map<String, String> params,
+			@RequestParam(required = false, name = "file") MultipartFile file) {
 		// Structured param handling for endpoints
 		if (suffix == null) {
 			return Map.of("error", "Missing endpoint suffix");
@@ -48,6 +75,31 @@ public class ApiController {
 			case "resume":
 				Resume.writeDataToResume(params);
 				return Resume.getDataForResume();
+			case "resumepdf":
+				if (file == null || file.isEmpty()) {
+					return Map.of("error", "Missing file parameter");
+				}
+				
+				try {
+					// Write to /resume/resume.pdf instead of /resume.pdf for better permissions
+					File dataDir = new File("/resume");
+					if (!dataDir.exists()) {
+						dataDir.mkdirs();
+					}
+					
+					File pdfFile = new File("/resume/resume.pdf");
+					
+					// If file exists, delete it first
+					if (pdfFile.exists()) {
+						pdfFile.delete();
+					}
+
+					file.transferTo(pdfFile);
+					
+					return Map.of("success", true, "message", "PDF uploaded successfully");
+				} catch (IOException e) {
+					return Map.of("error", "Failed to write PDF file: " + e.getMessage());
+				}
 			case "projects":
 			case "projectTechnologies":
 				Projects.writeDataToProjects(params);
