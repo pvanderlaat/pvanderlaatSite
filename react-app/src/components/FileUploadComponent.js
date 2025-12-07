@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { makePostRequestForResumePdf } from '../callApi/Fetch.js';
 
 function FileUploadComponent() {
   const [selectedFile, setSelectedFile] = useState(null);
@@ -13,20 +14,15 @@ function FileUploadComponent() {
     }
   };
 
-  const handleUpload = () => {
+  const handleUpload = async () => {
     if (selectedFile) {
       // Here you would typically send the file to a server
       // using FormData and an API call (e.g., fetch or Axios).
       console.log('Uploading file:', selectedFile.name);
       const formData = new FormData();
       formData.append('file', selectedFile);
-      fetch('http://localhost:8080/api/resumepdf', {
-        method: 'POST',
-        body: formData,
-      })
-      .then(response => response.json())
-      .then(data => console.log('Upload success:', data))
-      .catch(error => console.error('Upload error:', error));
+      await makePostRequestForResumePdf(formData);
+      
     } else {
       console.log('No file selected.');
     }

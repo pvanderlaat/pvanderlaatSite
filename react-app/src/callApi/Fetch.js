@@ -8,6 +8,17 @@ export async function makePostRequest(key, bodyData) {
     return await fetchWithOptions("POST", key, bodyData);
 }
 
+export async function makePostRequestForResumePdf(formData) {
+    const path = getApiPath('resumepdf');
+    return await fetch(path, {
+        method: 'POST',
+        body: formData,
+      })
+      .then(response => response.json())
+      .then(data => console.log('Upload success:', data))
+      .catch(error => console.error('Upload error:', error));
+}
+
 // TODO: Implement these methods on the FE and BE.
 // export async function makePutRequest(key, sqlData) {
 //     return await fetchWithOptions("PUT", key, sqlData);
