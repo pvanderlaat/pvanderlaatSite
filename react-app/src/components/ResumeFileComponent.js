@@ -41,7 +41,7 @@ function ResumeFileComponent() {
     return (
       <div>
         <button onClick={handleFetch} className="bg-teal-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105">
-          1 page pdf resume
+          PDF Resume
         </button>
       </div>
     );
