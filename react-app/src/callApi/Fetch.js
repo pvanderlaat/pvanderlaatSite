@@ -19,14 +19,15 @@ export async function makePostRequestForResumePdf(formData) {
       .catch(error => console.error('Upload error:', error));
 }
 
-// TODO: Implement these methods on the FE and BE.
-// export async function makePutRequest(key, sqlData) {
-//     return await fetchWithOptions("PUT", key, sqlData);
-// }
-
-// export async function makeDeleteRequest(key, sqlData) {
-//     return await fetchWithOptions("DELETE", key, sqlData);
-// }
+export async function makeGetForResumePdf() {
+    const path = getApiPath('resumepdf');
+    const response = await fetch(path);
+    if (!response.ok) {
+        throw new Error('Network response was not ok');
+    }
+    const blob = await response.blob();
+    return blob;
+}
 
 async function fetchWithOptions(method, key, bodyData) {
     const path = getApiPath(key);

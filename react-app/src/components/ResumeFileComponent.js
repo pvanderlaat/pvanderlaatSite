@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { makePostRequestForResumePdf } from '../callApi/Fetch.js';
+import { makePostRequestForResumePdf, makeGetForResumePdf } from '../callApi/Fetch.js';
+import GlobalData from '../globalData/GlobalData.js';
 
-function FileUploadComponent() {
+function ResumeFileComponent() {
   const [selectedFile, setSelectedFile] = useState(null);
 
   const handleFileChange = (event) => {
@@ -13,6 +14,14 @@ function FileUploadComponent() {
       setSelectedFile(null);
     }
   };
+
+  const handleFetch = async () => {
+    const blob = await makeGetForResumePdf();
+    const url = window.URL.createObjectURL(blob);
+    window.open(url, '_blank');
+    // Clean up the URL after a short delay
+    setTimeout(() => window.URL.revokeObjectURL(url), 100);
+  }
 
   const handleUpload = async () => {
     if (selectedFile) {
@@ -28,17 +37,26 @@ function FileUploadComponent() {
     }
   };
 
+  if (!GlobalData.hasBearerToken()) {
+    return (
+      <div>
+        <button onClick={handleFetch} className="bg-teal-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105">
+          1 page pdf resume
+        </button>
+      </div>
+    );
+  }
   return (
     <div>
       <input type="file" onChange={handleFileChange} />
       {selectedFile && (
         <p>Selected file: {selectedFile.name}</p>
       )}
-      <button onClick={handleUpload} disabled={!selectedFile}>
+      <button onClick={handleUpload} disabled={!selectedFile} className="bg-teal-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105">
         Upload
       </button>
     </div>
   );
 }
 
-export default FileUploadComponent;
+export default ResumeFileComponent;

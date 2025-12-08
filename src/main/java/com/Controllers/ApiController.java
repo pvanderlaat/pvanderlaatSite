@@ -6,6 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.core.io.Resource;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 import org.springframework.core.io.FileSystemResource;
 import java.util.Map;
 import java.io.File;
@@ -40,7 +42,8 @@ public class ApiController {
 				
 				HttpHeaders headers = new HttpHeaders();
 				headers.setContentType(MediaType.APPLICATION_PDF);
-				headers.setContentDispositionFormData("inline", "resume.pdf");
+				headers.setContentDispositionFormData("inline", "Phillip Vanderlaat Resume.pdf");
+				// headers.add("Content-Disposition", "inline; filename=\"Phillip Vanderlaat Resume.pdf\"");
 				
 				return ResponseEntity.ok()
 						.headers(headers)
@@ -89,12 +92,30 @@ public class ApiController {
 					
 					File pdfFile = new File("/resume/resume.pdf");
 					
-					// If file exists, delete it first
-					if (pdfFile.exists()) {
-						pdfFile.delete();
-					}
+					// // If file exists, delete it first
+					// if (pdfFile.exists()) {
+					// 	pdfFile.delete();
+					// }
 
-					file.transferTo(pdfFile);
+					// file.transferTo(pdfFile);
+
+					// --- NEW LOGIC: Load, Modify Metadata, and Save ---
+                    try (PDDocument document = PDDocument.load(file.getInputStream())) {
+                        PDDocumentInformation info = document.getDocumentInformation();
+                        
+                        // Set the title explicitly. This fixes the browser tab.
+                        info.setTitle("Phillip Vanderlaat - Resume"); 
+                        
+                        // Optional: Clear other metadata that might leak info
+                        info.setAuthor("Phillip Vanderlaat");
+                        info.setCreator("Portfolio Server");
+                        
+                        document.setDocumentInformation(info);
+                        
+                        // Save directly to the destination
+                        document.save(pdfFile);
+                    }
+                    // --------------------------------------------------
 					
 					return Map.of("success", true, "message", "PDF uploaded successfully");
 				} catch (IOException e) {
