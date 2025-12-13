@@ -172,6 +172,7 @@ export const ResumePage = () => {
                                     idValue={exp.experience_id}
                                     field="description"
                                     fieldText={exp.description}
+                                    richText={true}
                                 />
                                 <BaseFieldWrapper
                                     html={<p className="mt-2 text-gray-400">{exp.order_text}</p>}
