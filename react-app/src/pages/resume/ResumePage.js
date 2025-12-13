@@ -64,7 +64,7 @@ export const ResumePage = () => {
 
     useEffect(() => { if (!resumeData) fetchResumeDataFromServer() }, []);
 
-    const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText, adminOnly }) => (
+    const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText, adminOnly, richText = false }) => (
         <EditFieldWrapper
             startCallback={() => {
                 setIsLoading(true);
@@ -81,6 +81,7 @@ export const ResumePage = () => {
                 setIsLoading(false);
             }}
             adminOnly={adminOnly}
+            richText={richText}
         />
     );
 
@@ -103,6 +104,7 @@ export const ResumePage = () => {
                             idValue={1}
                             field="summary"
                             fieldText={resumeData.summary}
+                            richText={true}
                         />
                     </div>
                     <div className="mb-8">

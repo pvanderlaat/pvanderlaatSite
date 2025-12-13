@@ -14,9 +14,7 @@ export const ProjectDetailPage = () => {
   const projectTechKey = "projectTechnologies";
   const [projectsData, setProjectsData] = useState(GlobalData.getFromGlobalData(projectsKey));
   const { projectId } = useParams();
-  console.log("ProjectDetailPage projectId:", projectId);
   const [project, setProject] = useState(projectsData ? projectsData.find(p => p.project_id == projectId) : null);
-  console.log("ProjectDetailPage project:", project);
   const [isLoading, setIsLoading] = useState(!project);
 
   function updateProjectFromData(data) {
@@ -34,7 +32,7 @@ export const ProjectDetailPage = () => {
   }
   useEffect(() => { if (!projectsData) fetchProjectsDataFromServer() }, []);
 
-  const BaseFieldWrapper = ({ html, tableKey, idField, idValue, idField2, idValue2, field, fieldText, adminOnly }) => (
+  const BaseFieldWrapper = ({ html, tableKey, idField, idValue, idField2, idValue2, field, fieldText, adminOnly, richText = false }) => (
     <EditFieldWrapper
       startCallback={() => {
         setIsLoading(true);
@@ -53,6 +51,7 @@ export const ProjectDetailPage = () => {
         setIsLoading(false);
       }}
       adminOnly={adminOnly}
+      richText={richText}
     />
   );
 
@@ -107,6 +106,7 @@ export const ProjectDetailPage = () => {
         fieldText={project.short_description}
         adminOnly={true}
       />
+      <div className="mt-1"/>
       <BaseFieldWrapper
         html={<p className="mt-6 text-gray-300 leading-relaxed">{project.long_description}</p>}
         tableKey={projectsKey}
@@ -114,6 +114,7 @@ export const ProjectDetailPage = () => {
         idValue={project.project_id}
         field="long_description"
         fieldText={project.long_description}
+        richText={true}
       />
       <div className="mt-8">
         <div className="flex flex-row space-x-4">

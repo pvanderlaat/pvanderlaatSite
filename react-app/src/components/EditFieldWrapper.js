@@ -3,8 +3,8 @@ import GlobalData from '../globalData/GlobalData';
 import { useLocation } from 'react-router-dom';
 import { makePostRequest } from '../callApi/Fetch';
 
-// Unstyled button that wraps children and shows a dialog with a form on click to update the field.
-export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField, idValue, idField2, idValue2, field, fieldText, endCallback, adminOnly = false }) => {
+// Unstyled button that wraps children and shows a dialog with a form on click to update the field and supports rich text.
+export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField, idValue, idField2, idValue2, field, fieldText, endCallback, adminOnly = false, richText = false }) => {
     const [open, setOpen] = useState(false);
     const [formValue, setFormValue] = useState(fieldText);
 
@@ -46,7 +46,7 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField
     };
     
     if (!hasBearerToken) {
-        return html;
+        return renderRichHtmlString(html);
     }
 
     const content = () => {
@@ -73,7 +73,7 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField
                 </div>
             );
         }
-        return html;
+        return renderRichHtmlString(html);
     };
 
     return (
@@ -97,4 +97,66 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField
             )}
         </div>
     );
+
+    function createElement(tag, content) {
+        switch (tag) {
+            case 'a':
+                return <a className='underline text-blue-600 hover:text-blue-800 visited:text-purple-400' href={content} target="_blank">{content}</a>;
+            case 'li':
+                return <div className='pl-10'><li className='text-left'>{content}</li></div>;
+            case 'b':
+                return <p className='font-bold mx-1'>{content}</p>;
+            case 'i':
+                return <p className='italic mx-1'>{content}</p>;
+            case 'div':
+            default:
+                return <div className='flex text-left max-w-xl text-lg text-gray-300 leading-relaxed text-center'>{content}</div>;
+        }
+    }
+
+    function renderRichHtmlString(htmlString) {
+        if (richText === false) {
+            return htmlString;
+        }
+        htmlString = htmlString.props.children;
+
+        function parse(str, startIndex = 0) {
+            const content = [];
+            let i = startIndex;
+
+            while (i < str.length) {
+                if (str[i] === '<') {
+                    let j = i;
+                    while (j < str.length && str[j] !== '>') {
+                        j++;
+                    }
+                    const tag = str.slice(i + 1, j);
+
+                    if (tag[0] === '/') {
+                        // Closing tag found, return what we've parsed
+                        return { content, endIndex: j + 1, tag: tag.slice(1) };
+                    } else {
+                        // Opening tag, recursively parse its content
+                        const result = parse(str, j + 1);
+                        const element = createElement(tag, result.content);
+                        content.push(element);
+                        i = result.endIndex;
+                    }
+                } else {
+                    // Text content
+                    let textEnd = i;
+                    while (textEnd < str.length && str[textEnd] !== '<') {
+                        textEnd++;
+                    }
+                    content.push(str.slice(i, textEnd));
+                    i = textEnd;
+                }
+            }
+
+            return { content, endIndex: i };
+        }
+
+        const result = parse(htmlString);
+        return <div>{result.content.length === 1 ? result.content[0] : result.content}</div>;
+    }
 };

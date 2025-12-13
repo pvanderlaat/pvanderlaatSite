@@ -20,7 +20,7 @@ export const HomePage = () => {
     }
     useEffect(() => { if (!resumeData) fetchResumeDataFromServer() }, []);
 
-    const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText }) => (
+    const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText, richText = false }) => (
         <EditFieldWrapper
                 startCallback={() => {
                     setIsLoading(true);
@@ -36,6 +36,7 @@ export const HomePage = () => {
                     setResumeData(newResumeData);
                     setIsLoading(false);
                 }}
+          richText={richText}
             />
         );
 
@@ -63,6 +64,7 @@ export const HomePage = () => {
               idValue={1}
                 field="shortSummary"
                 fieldText={resumeData.shortSummary}
+              richText={true}
             />
             <div className="mt-8 flex items-center justify-center gap-4">
               <Link
