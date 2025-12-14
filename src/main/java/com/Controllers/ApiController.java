@@ -8,9 +8,11 @@ import org.springframework.http.MediaType;
 import org.springframework.core.io.Resource;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDDocumentInformation;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.io.FileSystemResource;
 import java.util.Map;
 import java.io.File;
+import com.Data.Auth;
 import java.io.IOException;
 import com.Data.Resume;
 import com.Data.Projects;
@@ -68,7 +70,8 @@ public class ApiController {
 	@PostMapping({ "", "/", "/{suffix}", "/{suffix}/{project_id}" })
 	public Object handleApiPost(@PathVariable(required = false) String suffix,
 			@RequestParam(required = false) Map<String, String> params,
-			@RequestParam(required = false, name = "file") MultipartFile file) {
+			@RequestParam(required = false, name = "file") MultipartFile file,
+			HttpServletRequest request) {
 		// Structured param handling for endpoints
 		if (suffix == null) {
 			return Map.of("error", "Missing endpoint suffix");
@@ -76,9 +79,15 @@ public class ApiController {
 
 		switch (suffix) {
 			case "resume":
+				if (!validate(request)) {
+					return Map.of("error", "Unauthorized");
+				}
 				Resume.writeDataToResume(params);
 				return Resume.getDataForResume();
 			case "resumepdf":
+				if (!validate(request)) {
+					return Map.of("error", "Unauthorized");
+				}
 				if (file == null || file.isEmpty()) {
 					return Map.of("error", "Missing file parameter");
 				}
@@ -121,12 +130,33 @@ public class ApiController {
 				} catch (IOException e) {
 					return Map.of("error", "Failed to write PDF file: " + e.getMessage());
 				}
+			case "auth":
+				String password = params.get("password");
+				if (password == null || password.isBlank()) {
+					return Map.of("error", "Missing password parameter");
+				} else if (password.equals(Auth.getAuthPassword().get("password"))) {
+					return Map.of("auth", Auth.createNewBearerToken());
+				} else {
+					return Map.of("error", "Invalid password");
+				}
 			case "projects":
 			case "projectTechnologies":
+				if (!validate(request)) {
+					return Map.of("error", "Unauthorized");
+				}
 				Projects.writeDataToProjects(params);
 				return Projects.getDataForProjects();
 			default:
 				return Map.of("error", "Unknown API endpoint");
 		}
+	}
+
+	private boolean validate(HttpServletRequest request) {
+		String authHeaderProjects = request.getHeader("Authorization");
+		String tokenProjects = authHeaderProjects != null && authHeaderProjects.startsWith("Bearer ") ? authHeaderProjects.substring(7) : null;
+		if (!Auth.verifyBearerToken(tokenProjects)) {
+			return false;
+		}
+		return true;
 	}
 }

@@ -35,6 +35,8 @@ public class ClientForwardController {
             case "/projects":
                 data = Projects.getDataForProjects(data);
                 break;
+            case "/auth":
+                break;
             default:
                 // Check if the path matches "/projects/{number}"
                 if (initialPath.matches("^/projects/\\d+$")) {
@@ -71,12 +73,10 @@ public class ClientForwardController {
     /**
      * Handle the requests that should be forwarded to react.
      */
-    @RequestMapping(value = { "/home", "/resume", "/projects", "/project",
+    @RequestMapping(value = { "/home", "/resume", "/projects", "/project", "/auth",
             "/projects/*" }, produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody
     public String resolvePathWithData(HttpServletRequest request) throws JsonProcessingException {
-        long startTime = System.currentTimeMillis();
-
         // Get the requested path (e.g., "/home", "/projects/123").
         String requestPath = request.getRequestURI();
 
@@ -92,8 +92,6 @@ public class ClientForwardController {
 
         // 4. Inject the script into the <head> and return the full HTML.
         doc.head().appendChild(script);
-
-        long endTime = System.currentTimeMillis();
 
         return doc.html();
     }

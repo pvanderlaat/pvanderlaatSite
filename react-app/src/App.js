@@ -14,6 +14,7 @@ import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom'
 import {HomePage} from './pages/home/HomePage';
 import {ResumePage} from './pages/resume/ResumePage';
 import {ProjectsPage} from './pages/projects/ProjectsPage';
+import { AuthPage } from './pages/auth/AuthPage';
 import {ProjectDetailPage} from './pages/projects/ProjectDetailPage';
 import GlobalData from './globalData/GlobalData';
 
@@ -60,6 +61,7 @@ const App = () => {
             <Route path="/resume" element={<ResumePage />} />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
+            <Route path="/auth" element={<AuthPage />} />
 
             {/* Leaving this here as an example of how to pass data into the component. */}
             {/* <Route path="/resume" element={<ResumePage initialData={GlobalData.getGlobalData()} />} /> */}

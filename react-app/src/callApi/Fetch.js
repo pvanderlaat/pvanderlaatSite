@@ -10,8 +10,17 @@ export async function makePostRequest(key, bodyData) {
 
 export async function makePostRequestForResumePdf(formData) {
     const path = getApiPath('resumepdf');
+    const headers = {};
+    
+    // Attach bearer token
+    const bearerToken = GlobalData.getBearerToken();
+    if (bearerToken) {
+        headers["Authorization"] = `Bearer ${bearerToken}`;
+    }
+    
     return await fetch(path, {
         method: 'POST',
+        headers: headers,
         body: formData,
       })
       .then(response => response.json())
@@ -29,6 +38,10 @@ export async function makeGetForResumePdf() {
     return blob;
 }
 
+export async function makeAuthPost(password) {
+    return await fetchWithOptions("POST", "auth", { password });
+}
+
 async function fetchWithOptions(method, key, bodyData) {
     const path = getApiPath(key);
 
@@ -43,11 +56,21 @@ async function fetchWithOptions(method, key, bodyData) {
         }
     });
 
+    const headers = {
+        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+    };
+
+    // Attach bearer token for POST requests
+    if (method === "POST") {
+        const bearerToken = GlobalData.getBearerToken();
+        if (bearerToken) {
+            headers["Authorization"] = `Bearer ${bearerToken}`;
+        }
+    }
+
     const apiResponse = await fetch(path, {
         method: method,
-        headers: {
-            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
-        },
+        headers: headers,
         body: bodyParams.toString()
     });
 

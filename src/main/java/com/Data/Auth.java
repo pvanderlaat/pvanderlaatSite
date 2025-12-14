@@ -1,0 +1,42 @@
+package com.Data;
+
+import java.util.Map;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+
+public class Auth {
+    private static String bearerToken;
+    private static LocalDateTime tokenGeneratedTime;
+    
+    public static Map<String, Object> getAuthPassword() {
+        return Database.getSqlQueryForSingleRow("SELECT password FROM auth;");
+    }
+    
+    public static String createNewBearerToken() {
+        String charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+        SecureRandom random = new SecureRandom();
+        StringBuilder token = new StringBuilder();
+        
+        for (int i = 0; i < 12; i++) {
+            token.append(charset.charAt(random.nextInt(charset.length())));
+        }
+        
+        bearerToken = token.toString();
+        tokenGeneratedTime = LocalDateTime.now();
+        
+        return bearerToken;
+    }
+    
+    public static boolean verifyBearerToken(String token) {
+        if (token == null || bearerToken == null || tokenGeneratedTime == null) {
+            return false;
+        }
+        
+        if (!token.equals(bearerToken)) {
+            return false;
+        }
+        
+        LocalDateTime expirationTime = tokenGeneratedTime.plusMinutes(5);
+        return LocalDateTime.now().isBefore(expirationTime);
+    }
+}

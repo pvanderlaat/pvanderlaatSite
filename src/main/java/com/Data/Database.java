@@ -14,7 +14,6 @@ public class Database {
 
             // 1. Create a connection to the database
             connection = DriverManager.getConnection(JDBC_URL);
-            // System.out.println("Connection to SQLite DB established.");
 
         } catch (SQLException e) {
             // Handle error during connection or query
@@ -44,7 +43,6 @@ public class Database {
             System.err.println("Database connection is null in executeUpdatePrepared");
             return -1;
         }
-        System.out.println("Executing prepared update: " + sql + " with params: " + params);
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             if (params != null) {
                 for (int i = 0; i < params.size(); i++) {
@@ -70,7 +68,6 @@ public class Database {
     public static ArrayList<Map<String, String>> getSqlQuery(String sqlQuery) {
         ArrayList<Map<String, String>> data = new ArrayList<Map<String, String>>();
         try (Statement statement = connection.createStatement()) {
-            // System.out.println("Executing sql query: " + sqlQuery);
             ResultSet resultSet = statement.executeQuery(sqlQuery);
             
             while (resultSet.next()) {
@@ -104,7 +101,6 @@ public class Database {
             // 6. Close the connection in the finally block
             if (connection != null) {
                 connection.close();
-                System.out.println("Connection to SQLite DB closed.");
             }
         } catch (SQLException e) {
             // Handle close error

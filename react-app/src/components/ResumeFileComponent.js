@@ -27,13 +27,9 @@ function ResumeFileComponent() {
     if (selectedFile) {
       // Here you would typically send the file to a server
       // using FormData and an API call (e.g., fetch or Axios).
-      console.log('Uploading file:', selectedFile.name);
       const formData = new FormData();
       formData.append('file', selectedFile);
       await makePostRequestForResumePdf(formData);
-      
-    } else {
-      console.log('No file selected.');
     }
   };
 
