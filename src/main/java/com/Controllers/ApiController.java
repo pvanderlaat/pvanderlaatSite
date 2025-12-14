@@ -134,7 +134,7 @@ public class ApiController {
 				String password = params.get("password");
 				if (password == null || password.isBlank()) {
 					return Map.of("error", "Missing password parameter");
-				} else if (password.equals(Auth.getAuthPassword().get("password"))) {
+				} else if (Auth.isValidPassWord(password)) {
 					return Map.of("auth", Auth.createNewBearerToken());
 				} else {
 					return Map.of("error", "Invalid password");

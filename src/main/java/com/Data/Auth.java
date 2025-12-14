@@ -8,6 +8,19 @@ public class Auth {
     private static String bearerToken;
     private static LocalDateTime tokenGeneratedTime;
     private static int retryCount = 0;
+
+    public static boolean isValidPassWord(String password) {
+        retryCount++;
+        // If someone has attempted a password more than 10 times, block further attempts. Hard restart of the application required.
+        if (retryCount > 10) {
+            return false;
+        }
+       boolean res = password.equals(Auth.getAuthPassword().get("password"));
+       if (res) {
+           retryCount = 0;
+       }
+       return res;
+    }
     
     public static Map<String, Object> getAuthPassword() {
         return Database.getSqlQueryForSingleRow("SELECT password FROM auth;");
@@ -29,11 +42,6 @@ public class Auth {
     }
     
     public static boolean verifyBearerToken(String token) {
-        retryCount++;
-        // If someone has attempted a password more than 10 times, block further attempts. Hard restart of the application required.
-        if (retryCount > 10) {
-            return false;
-        }
         if (token == null || bearerToken == null || tokenGeneratedTime == null) {
             return false;
         }
@@ -43,10 +51,6 @@ public class Auth {
         }
         
         LocalDateTime expirationTime = tokenGeneratedTime.plusMinutes(5);
-        boolean isValid = LocalDateTime.now().isBefore(expirationTime);
-        if (isValid) {
-            retryCount = 0;
-        }
-        return isValid;
+        return LocalDateTime.now().isBefore(expirationTime);
     }
 }
