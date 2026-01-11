@@ -67,9 +67,6 @@ const App = () => {
             {/* <Route path="/resume" element={<ResumePage initialData={GlobalData.getGlobalData()} />} /> */}
           </Routes>
         </main>
-        <footer className="w-full text-center py-4 bg-gray-900 border-t border-gray-700 text-gray-400 text-sm mt-8">
-          © {new Date().getFullYear()} Phillip's legal stuff goes here?
-        </footer>
       </div>
     </BrowserRouter>
   );
