@@ -16,6 +16,7 @@ import com.Data.Auth;
 import java.io.IOException;
 import com.Data.Resume;
 import com.Data.Projects;
+import com.Application;
 
 @RestController
 @RequestMapping("/api")
@@ -32,7 +33,8 @@ public class ApiController {
 			case "resume":
 				return Resume.getDataForResume();
 			case "resumepdf":
-				File pdfFile = new File("/resume/resume.pdf");
+				String pdfFilePath = Application.isDev ? "../resume/resume.pdf" : "/resume/resume.pdf";
+				File pdfFile = new File(pdfFilePath);
 				
 				if (!pdfFile.exists()) {
 					return ResponseEntity.ok()
@@ -94,12 +96,13 @@ public class ApiController {
 				
 				try {
 					// Write to /resume/resume.pdf instead of /resume.pdf for better permissions
-					File dataDir = new File("/resume");
+					String pdfFilePath = Application.isDev ? "../resume" : "/resume";
+					File dataDir = new File(pdfFilePath);
 					if (!dataDir.exists()) {
 						dataDir.mkdirs();
 					}
 					
-					File pdfFile = new File("/resume/resume.pdf");
+					File pdfFile = new File(pdfFilePath + "/resume.pdf");
 					
 					// // If file exists, delete it first
 					// if (pdfFile.exists()) {

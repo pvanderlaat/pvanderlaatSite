@@ -14,7 +14,7 @@ import com.Data.Database;
  */
 @SpringBootApplication
 public class Application {
-    private static boolean isDev = false;
+    public static boolean isDev = false;
 
     public static void main(String[] args) {
         for (int i = 0; i < args.length; i++) {

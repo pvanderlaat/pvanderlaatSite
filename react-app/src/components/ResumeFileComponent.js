@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { makePostRequestForResumePdf, makeGetForResumePdf } from '../callApi/Fetch.js';
+import { makePostRequestForResumePdf, getApiPath } from '../callApi/Fetch.js';
 import GlobalData from '../globalData/GlobalData.js';
 
 function ResumeFileComponent() {
@@ -15,14 +15,6 @@ function ResumeFileComponent() {
     }
   };
 
-  const handleFetch = async () => {
-    const blob = await makeGetForResumePdf();
-    const url = window.URL.createObjectURL(blob);
-    window.open(url, '_blank');
-    // Clean up the URL after a short delay
-    setTimeout(() => window.URL.revokeObjectURL(url), 100);
-  }
-
   const handleUpload = async () => {
     if (selectedFile) {
       // Here you would typically send the file to a server
@@ -36,9 +28,7 @@ function ResumeFileComponent() {
   if (!GlobalData.hasBearerToken()) {
     return (
       <div>
-        <button onClick={handleFetch} className="bg-teal-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105">
-          PDF Resume
-        </button>
+        <a href={getApiPath("resumepdf")} download target="_blank" className="bg-teal-500 text-white font-bold py-2 px-2 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105">Download 1 page pdf</a>
       </div>
     );
   }

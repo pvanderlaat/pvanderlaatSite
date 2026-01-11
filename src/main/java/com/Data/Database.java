@@ -2,9 +2,11 @@ package com.Data;
 
 import java.sql.*;
 import java.util.*;
+import com.Application;
 
 public class Database {
-    private static final String JDBC_URL = "jdbc:sqlite:/pvandy.db";
+    private static final String JDBC_URL_PROD = "jdbc:sqlite:/pvandy.db";
+    private static final String JDBC_URL_DEV = "jdbc:sqlite:../pvandy-test.db";
     private static Connection connection = null;
 
     public static void initializeDb() {
@@ -13,7 +15,7 @@ public class Database {
             Class.forName("org.sqlite.JDBC");
 
             // 1. Create a connection to the database
-            connection = DriverManager.getConnection(JDBC_URL);
+            connection = DriverManager.getConnection(Application.isDev ? JDBC_URL_DEV : JDBC_URL_PROD);
 
         } catch (SQLException e) {
             // Handle error during connection or query

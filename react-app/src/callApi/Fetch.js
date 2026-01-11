@@ -1,6 +1,6 @@
 import GlobalData from "../globalData/GlobalData";
 
-function getApiPath(key) {
+export function getApiPath(key) {
     return (process.env.NODE_ENV == "development" ? "http://localhost:8080" : "") + "/api/" + key;
 }
 
