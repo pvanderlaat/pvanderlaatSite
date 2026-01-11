@@ -74,7 +74,7 @@ export const ProjectDetailPage = () => {
   }
 
   return (
-    <div className="max-w-[90vw] mx-auto p-6 md:p-8 lg:p-10 bg-gray-800 rounded-xl shadow-2xl mt-24 mb-10">
+    <div className="max-w-7xl mx-auto p-6 md:p-8 lg:p-10 bg-gray-800 rounded-xl shadow-2xl mt-24 mb-10">
       <Link
         to="/projects"
         className="bg-gray-700 text-white font-bold py-2 w-fit px-6 rounded-full hover:bg-gray-600 transition-colors duration-200 flex items-center mb-6"

@@ -54,7 +54,7 @@ const App = () => {
     <BrowserRouter>
       <div className="bg-gray-900 text-gray-200 min-h-screen font-sans">
         <NavHeader />
-        <main className="pt-20">
+        <main className="pt-4 px-4">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/home" element={<HomePage />} />
@@ -67,6 +67,7 @@ const App = () => {
             {/* <Route path="/resume" element={<ResumePage initialData={GlobalData.getGlobalData()} />} /> */}
           </Routes>
         </main>
+        <footer className="w-full text-center py-4 bg-gray-900 border-t border-gray-700 text-gray-400 text-sm mt-8"></footer>
       </div>
     </BrowserRouter>
   );

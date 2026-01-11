@@ -101,7 +101,7 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField
     function createElement(tag, content) {
         switch (tag) {
             case 'a':
-                return <a className='underline text-blue-600 hover:text-blue-800 visited:text-purple-400' href={'https://' + content} target="_blank">{content}</a>;
+                return <a className='underline text-blue-300 hover:text-blue-600' href={'https://' + content} target="_blank">{content}</a>;
             case 'li':
                 return <div className='pl-10'><li className='text-left'>{content}</li></div>;
             case 'b':

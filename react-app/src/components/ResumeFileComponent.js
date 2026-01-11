@@ -28,7 +28,11 @@ function ResumeFileComponent() {
   if (!GlobalData.hasBearerToken()) {
     return (
       <div>
-        <a href={getApiPath("resumepdf")} download target="_blank" className="bg-teal-500 text-white font-bold py-2 px-2 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105">Download 1 page pdf</a>
+        <a href={getApiPath("resumepdf")} download target="_blank">
+          <div className="bg-teal-500 text-white font-bold py-2 px-2 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105">
+            Download 1-Page PDF
+          </div>
+        </a>
       </div>
     );
   }

@@ -90,7 +90,7 @@ export const ResumePage = () => {
     } else if (resumeData) {
         return (
             <div>
-                <div className="max-w-[90vw] mx-auto p-6 md:p-8 lg:p-10 bg-gray-800 rounded-xl shadow-2xl mt-24 mb-10">
+                <div className="max-w-7xl mx-auto p-6 md:p-8 lg:p-10 bg-gray-800 rounded-xl shadow-2xl mt-24 mb-10">
                     <div className="flex justify-between w-full border-b-2 border-teal-500">
                         <h2 className="text-4xl font-bold text-white mb-6 pb-2">Resume</h2>
                         <ResumeFileComponent />
