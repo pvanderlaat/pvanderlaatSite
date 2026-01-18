@@ -1,3 +1,4 @@
 target/
 .DS_Store
 react-app/node/
+credentials.json
