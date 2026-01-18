@@ -252,7 +252,7 @@ public class Database {
             byte[] fileContent = Files.readAllBytes(dbFile.toPath());
             
             // Create a timestamped backup filename
-            String timestamp = backupDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+            String timestamp = backupDate.getYear() + "-" + backupDate.getMonthValue() + "-" + backupDate.getDayOfMonth();
             String backupFileName = "pvandy_backup_" + timestamp + ".db";
             
             BlobId blobId = BlobId.of(GOOGLE_DRIVE_BACKUP_FOLDER, backupFileName);
