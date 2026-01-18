@@ -28,6 +28,36 @@ export async function makePostRequestForResumePdf(formData) {
       .catch(error => console.error('Upload error:', error));
 }
 
+export async function makePostRequestForProjectImage(formData, projectId) {
+    const path = getApiPath('projectImage');
+    const headers = {};
+    
+    // Attach bearer token
+    const bearerToken = GlobalData.getBearerToken();
+    if (bearerToken) {
+        headers["Authorization"] = `Bearer ${bearerToken}`;
+    }
+    
+    // Add project ID as a parameter
+    formData.append('project_id', projectId);
+    
+    return await fetch(path, {
+        method: 'POST',
+        headers: headers,
+        body: formData,
+      })
+      .then(response => response.json())
+      .then(data => {
+          console.log('Upload success:', data);
+          GlobalData.storeToGlobalData(data, 'projects');
+          return data['projects'];
+      })
+      .catch(error => {
+          console.error('Upload error:', error);
+          throw error;
+      });
+}
+
 export async function makeGetForResumePdf() {
     const path = getApiPath('resumepdf');
     const response = await fetch(path);

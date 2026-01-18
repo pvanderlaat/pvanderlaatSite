@@ -59,6 +59,15 @@ public class ApiController {
 					// Return specific project details if projectId is provided
 					return Projects.getDataForProjectId(projectId);
 				}
+			case "projectImage":
+				if (projectId == null || projectId.isBlank()) {
+					return ResponseEntity.ok()
+							.contentType(MediaType.APPLICATION_JSON)
+							.body(Map.of("message", "no project ID provided"));
+				} else {
+					// Return specific project details if projectId is provided
+					return Projects.getProjectImage(projectId);
+				}
 			default:
 				break;
 		}
@@ -149,6 +158,23 @@ public class ApiController {
 				}
 				Projects.writeDataToProjects(params);
 				return Projects.getDataForProjects();
+			case "projectImage":
+				if (!validate(request)) {
+					return Map.of("error", "Unauthorized");
+				}
+				if (file == null || file.isEmpty()) {
+					return Map.of("error", "Missing file parameter");
+				}
+				String projectId = params.get("project_id");
+				if (projectId == null || projectId.isBlank()) {
+					return Map.of("error", "Missing project_id parameter");
+				}
+				try {
+					Projects.uploadProjectImage(file, projectId);
+					return Projects.getDataForProjects();
+				} catch (IOException e) {
+					return Map.of("error", "Failed to upload image: " + e.getMessage());
+				}
 			default:
 				return Map.of("error", "Unknown API endpoint");
 		}

@@ -3,6 +3,9 @@ package com.Data;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import org.springframework.web.multipart.MultipartFile;
+import java.io.File;
+import java.io.IOException;
 
 public class Projects {
     public static void writeDataToProjects(Map<String, String> params) {
@@ -142,12 +145,13 @@ public class Projects {
                 p.category,
                 p.short_description,
                 p.long_description,
+                p.image_url,
             IFNULL(GROUP_CONCAT(pt.technology_name, ', '), '') AS technologies
             FROM
                 Projects p
             LEFT JOIN
                 ProjectTechnologies pt ON p.project_id = pt.project_id
-            GROUP BY p.project_id, p.title, p.category, p.short_description, p.long_description;
+            GROUP BY p.project_id, p.title, p.category, p.short_description, p.long_description, p.image_url;
         """);
         
         data.put("projects", projectsData);
@@ -163,6 +167,7 @@ public class Projects {
                 p.category,
                 p.short_description,
                 p.long_description,
+                p.image_url,
             IFNULL(GROUP_CONCAT(pt.technology_name, ', '), '') AS technologies
             FROM
                 Projects p
@@ -170,11 +175,66 @@ public class Projects {
                 ProjectTechnologies pt ON p.project_id = pt.project_id
             WHERE
                 p.project_id = """ + id + """
-            GROUP BY p.project_id, p.title, p.category, p.short_description, p.long_description;
+            GROUP BY p.project_id, p.title, p.category, p.short_description, p.long_description, p.image_url;
         """);
         
         data.put("projects", projectsData);
         return data;
+    }
+
+    public static Map<String, Object> getProjectImage(String id) {
+        Map<String, Object> data = new HashMap<String, Object>();
+        ArrayList<Map<String, String>> projectsData = Database.getSqlQuery("""
+            SELECT
+                p.image_url
+            FROM
+                Projects p
+            WHERE
+                p.project_id = """ + id + """
+            ;
+        """);
+        
+        data.put("project_" + id + "_image_url", projectsData);
+        return data;
+    }
+
+    public static void uploadProjectImage(MultipartFile file, String projectId) throws IOException {
+        if (file == null || file.isEmpty()) {
+            System.err.println("File is empty or null");
+            return;
+        }
+
+        try {
+            // Create a temporary file from the multipart file
+            File tempFile = File.createTempFile("project_image_", "_temp");
+            file.transferTo(tempFile);
+
+            // Upload to GCS and get the URL
+            String imageUrl = Database.uploadImageToGCS(tempFile, projectId);
+
+            // Clean up temp file
+            tempFile.delete();
+
+            if (imageUrl != null) {
+                // Update the database with the image URL
+                String sql = "UPDATE Projects SET image_url = ? WHERE project_id = ?;";
+                java.util.List<Object> params = new java.util.ArrayList<>();
+                params.add(imageUrl);
+                try {
+                    params.add(Integer.parseInt(projectId));
+                } catch (NumberFormatException nfe) {
+                    params.add(projectId);
+                }
+                Database.executeUpdatePrepared(sql, params);
+                System.out.println("Project image updated successfully with URL: " + imageUrl);
+            } else {
+                System.err.println("Failed to upload image to GCS");
+            }
+        } catch (Exception e) {
+            System.err.println("Error in uploadProjectImage: " + e.getMessage());
+            e.printStackTrace();
+            throw new IOException("Failed to upload project image: " + e.getMessage());
+        }
     }
 }
 

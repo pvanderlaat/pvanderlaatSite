@@ -4,7 +4,7 @@ import { DeleteButton } from '../../components/DeleteButton';
 import { AddButton } from '../../components/AddButton';
 import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
-import { makeGetRequest } from '../../callApi/Fetch';
+import { makeGetRequest, makePostRequestForProjectImage } from '../../callApi/Fetch';
 import { LoadingMask } from '../../components/LoadingMask';
 import { EditFieldWrapper } from '../../components/EditFieldWrapper';
 
@@ -16,6 +16,7 @@ export const ProjectDetailPage = () => {
   const { projectId } = useParams();
   const [project, setProject] = useState(projectsData ? projectsData.find(p => p.project_id == projectId) : null);
   const [isLoading, setIsLoading] = useState(!project);
+  const [selectedFile, setSelectedFile] = useState(null);
 
   function updateProjectFromData(data) {
     setProjectsData(data);
@@ -30,6 +31,32 @@ export const ProjectDetailPage = () => {
     setIsLoading(false);
     return newProjectsData;
   }
+
+  const handleImageFileChange = (event) => {
+    if (event.target.files && event.target.files.length > 0) {
+      setSelectedFile(event.target.files[0]);
+    } else {
+      setSelectedFile(null);
+    }
+  };
+
+  const handleImageUpload = async () => {
+    if (!selectedFile) return;
+    
+    setIsLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+      const updatedProjects = await makePostRequestForProjectImage(formData, project.project_id);
+      updateProjectFromData(updatedProjects);
+      setSelectedFile(null);
+    } catch (error) {
+      alert('Error uploading image: ' + error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => { if (!projectsData) fetchProjectsDataFromServer() }, []);
 
   const BaseFieldWrapper = ({ html, tableKey, idField, idValue, idField2, idValue2, field, fieldText, adminOnly, richText = false }) => (
@@ -169,6 +196,38 @@ export const ProjectDetailPage = () => {
             )
           })}
         </div>
+        {project.image_url && (
+        <div className="mt-8 flex justify-center">
+          <img 
+            src={project.image_url} 
+            alt={project.title}
+            className="max-w-md h-auto rounded-lg shadow-lg object-cover"
+          />
+        </div>
+      )}
+      {GlobalData.hasBearerToken() && (
+        <div className="mt-8 p-6 bg-gray-700 rounded-lg">
+          <h4 className="text-xl font-semibold text-white mb-4">Upload Project Image</h4>
+          <div className="flex flex-col gap-4">
+            <input
+              type="file"
+              onChange={handleImageFileChange}
+              accept="image/*"
+              className="text-gray-300"
+            />
+            {selectedFile && (
+              <p className="text-gray-300">Selected file: {selectedFile.name}</p>
+            )}
+            <button
+              onClick={handleImageUpload}
+              disabled={!selectedFile}
+              className="bg-teal-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-teal-600 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed w-fit"
+            >
+              Upload Image
+            </button>
+          </div>
+        </div>
+      )}
       </div>
     </div>
   );

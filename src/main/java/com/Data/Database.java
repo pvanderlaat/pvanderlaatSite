@@ -239,6 +239,50 @@ public class Database {
     }
 
     /**
+     * Upload an image file to Google Cloud Storage and return the public URL.
+     * Uses the dev or prod bucket based on Application.isDev flag.
+     * 
+     * @param file The image file to upload
+     * @param projectId The project ID for naming the file
+     * @return The public URL of the uploaded image, or null on error
+     */
+    public static String uploadImageToGCS(File file, String projectId) {
+        if (gcsStorage == null) {
+            System.out.println("Google Cloud Storage is not initialized. Image upload disabled.");
+            return null;
+        }
+        
+        try {
+            byte[] fileContent = Files.readAllBytes(file.toPath());
+            
+            // Determine bucket name based on environment
+            String bucketName = Application.isDev ? "pvandy-images-dev" : "pvanderlaat-images";
+            
+            // Create unique filename: projectId_timestamp_originalname
+            String timestamp = System.currentTimeMillis() + "";
+            String originalFilename = file.getName();
+            String filename = projectId + "_" + timestamp + "_" + originalFilename;
+            
+            BlobId blobId = BlobId.of(bucketName, filename);
+            BlobInfo blobInfo = BlobInfo.newBuilder(blobId)
+                .setContentType("image/*")
+                .build();
+            
+            gcsStorage.create(blobInfo, fileContent);
+            
+            // Return the public URL for the image
+            String imageUrl = String.format("https://storage.googleapis.com/%s/%s", bucketName, filename);
+            
+            System.out.println("Image successfully uploaded to GCS: " + imageUrl);
+            return imageUrl;
+        } catch (IOException e) {
+            System.err.println("Error uploading image to GCS: " + e.getMessage());
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /**
      * Upload the database file to Google Cloud Storage (Google Drive equivalent).
      * Creates a timestamped backup file.
      */
