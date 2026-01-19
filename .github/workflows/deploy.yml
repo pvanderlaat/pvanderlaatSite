@@ -23,4 +23,4 @@ jobs:
           docker rm -f $(docker ps -aq) || true
           docker system prune -a -f
           docker build -t my-spring-app .
-          docker run -p 8080:8080 -d -v $(pwd)/../../../../pvanderlaatSiteParent/pvandy.db:/pvandy.db -v $(pwd)/../../../../pvanderlaatSiteParent/resume:/resume -v $(pwd)/credentials.json:/credentials.json my-spring-app
+          docker run -p 8080:8080 -d -v $(pwd)/../../../../pvanderlaatSiteParent/pvandy.db:/pvandy.db -v $(pwd)/../../../../pvanderlaatSiteParent/resume:/resume -v $(pwd)/../../../../pvanderlaatSiteParent/pvanderlaatSite/credentials.json:/credentials.json my-spring-app

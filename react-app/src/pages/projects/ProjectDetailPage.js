@@ -108,6 +108,41 @@ export const ProjectDetailPage = () => {
       >
         <ChevronLeft size={18} className="mr-2" /> Back to Projects
       </Link>
+      {project.image_url && (
+        <div className="mt-12 flex justify-center">
+          <div className="relative">
+            <div className="absolute inset-0 bg-gradient-to-r from-teal-500 to-teal-600 rounded-lg blur-md opacity-50"></div>
+            <img 
+              src={project.image_url} 
+              alt={project.title}
+              className="relative max-w-md h-auto rounded-lg shadow-lg object-cover border-2 border-teal-400"
+            />
+          </div>
+        </div>
+      )}
+      {GlobalData.hasBearerToken() && (
+        <div className="mt-8 p-6 bg-gray-700 rounded-lg">
+          <h4 className="text-xl font-semibold text-white mb-4">Upload Project Image</h4>
+          <div className="flex flex-col gap-4">
+            <input
+              type="file"
+              onChange={handleImageFileChange}
+              accept="image/*"
+              className="text-gray-300"
+            />
+            {selectedFile && (
+              <p className="text-gray-300">Selected file: {selectedFile.name}</p>
+            )}
+            <button
+              onClick={handleImageUpload}
+              disabled={!selectedFile}
+              className="bg-teal-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-teal-600 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed w-fit"
+            >
+              Upload Image
+            </button>
+          </div>
+        </div>
+      )}
       <BaseFieldWrapper
         html={<h2 className="text-4xl font-bold text-white mb-2">{project.title}</h2>}
         tableKey={projectsKey}
@@ -196,38 +231,6 @@ export const ProjectDetailPage = () => {
             )
           })}
         </div>
-        {project.image_url && (
-        <div className="mt-8 flex justify-center">
-          <img 
-            src={project.image_url} 
-            alt={project.title}
-            className="max-w-md h-auto rounded-lg shadow-lg object-cover"
-          />
-        </div>
-      )}
-      {GlobalData.hasBearerToken() && (
-        <div className="mt-8 p-6 bg-gray-700 rounded-lg">
-          <h4 className="text-xl font-semibold text-white mb-4">Upload Project Image</h4>
-          <div className="flex flex-col gap-4">
-            <input
-              type="file"
-              onChange={handleImageFileChange}
-              accept="image/*"
-              className="text-gray-300"
-            />
-            {selectedFile && (
-              <p className="text-gray-300">Selected file: {selectedFile.name}</p>
-            )}
-            <button
-              onClick={handleImageUpload}
-              disabled={!selectedFile}
-              className="bg-teal-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-teal-600 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed w-fit"
-            >
-              Upload Image
-            </button>
-          </div>
-        </div>
-      )}
       </div>
     </div>
   );
