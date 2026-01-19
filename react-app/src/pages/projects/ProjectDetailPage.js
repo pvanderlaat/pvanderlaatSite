@@ -109,11 +109,11 @@ export const ProjectDetailPage = () => {
         <ChevronLeft size={18} className="mr-2" /> Back to Projects
       </Link>
       {project.image_url && (
-        <div className="mt-12 flex justify-center">
+        <div className="mt-5 mb-5 flex justify-center">
           <img 
             src={project.image_url} 
             alt={project.title}
-            className="relative max-w-md h-auto rounded-lg "
+            className="relative max-h-64 w-auto rounded-lg"
           />
         </div>
       )}
