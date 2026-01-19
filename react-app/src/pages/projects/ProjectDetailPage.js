@@ -110,14 +110,11 @@ export const ProjectDetailPage = () => {
       </Link>
       {project.image_url && (
         <div className="mt-12 flex justify-center">
-          <div className="relative">
-            <div className="absolute inset-0 bg-gradient-to-r from-teal-500 to-teal-600 rounded-lg blur-md opacity-50"></div>
-            <img 
-              src={project.image_url} 
-              alt={project.title}
-              className="relative max-w-md h-auto rounded-lg shadow-lg object-cover border-2 border-teal-400"
-            />
-          </div>
+          <img 
+            src={project.image_url} 
+            alt={project.title}
+            className="relative max-w-md h-auto rounded-lg "
+          />
         </div>
       )}
       {GlobalData.hasBearerToken() && (
