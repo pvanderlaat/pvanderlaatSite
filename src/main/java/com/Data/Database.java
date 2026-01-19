@@ -19,7 +19,7 @@ import com.google.cloud.storage.StorageOptions;
 
 public class Database {
     private static final String JDBC_URL_PROD = "jdbc:sqlite:/pvandy.db";
-    private static final String JDBC_URL_DEV = "jdbc:sqlite:../pvandy-test.db";
+    private static final String JDBC_URL_DEV = "jdbc:sqlite:/pvandy-test.db";
     private static Connection connection = null;
     
     // Backup tracking
@@ -147,11 +147,11 @@ public class Database {
 
     /**
      * Initialize Google Cloud Storage connection for backups.
-     * Expects credentials at src/main/resources/credentials.json
+     * Expects credentials at ./credentials.json
      */
     private static void initializeGoogleCloudStorage() {
         try {
-            String credentialsPath = "credentials.json";
+            String credentialsPath = "./../../../../../credentials.json";
             File credFile = new File(credentialsPath);
             
             if (!credFile.exists()) {
