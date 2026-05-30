@@ -14,8 +14,8 @@ test.describe('Project detail page', () => {
     });
 
     test('renders technology tags', async ({ page }) => {
-        await expect(page.getByText('React')).toBeVisible();
-        await expect(page.getByText('TypeScript')).toBeVisible();
+        await expect(page.getByText('React', { exact: true })).toBeVisible();
+        await expect(page.getByText('TypeScript', { exact: true })).toBeVisible();
     });
 
     test('renders Back to Projects link', async ({ page }) => {
