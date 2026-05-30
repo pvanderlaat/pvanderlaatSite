@@ -73,7 +73,6 @@ jobs:
         working-directory: e2e
         run: npx playwright test
         env:
-          DB_PATH: /tmp/e2e-test.db
           CI: true
 
       - name: Upload Playwright report on failure

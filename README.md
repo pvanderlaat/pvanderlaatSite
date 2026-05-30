@@ -1,5 +1,6 @@
 Mvn commands for testing
 - mvn clean install
+- mvn package -Dfrontend.skip=true → if you want to rebuild the java binary without rebuilding the frontend (takes a while)
 - mvn spring-boot:run -Dspring-boot.run.arguments="isDev"
 
 Docker commands for testing

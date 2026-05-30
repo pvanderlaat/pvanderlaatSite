@@ -19,8 +19,6 @@ import com.google.cloud.storage.StorageOptions;
 
 public class Database {
     private static final String JDBC_URL_PROD = "jdbc:sqlite:/pvandy.db";
-    private static final String JDBC_URL_DEV = "jdbc:sqlite:" +
-        System.getProperty("DB_PATH", System.getenv().getOrDefault("DB_PATH", "../pvandy-test.db"));
     private static Connection connection = null;
     
     // Backup tracking
@@ -36,7 +34,14 @@ public class Database {
             Class.forName("org.sqlite.JDBC");
 
             // 1. Create a connection to the database
-            connection = DriverManager.getConnection(Application.isDev ? JDBC_URL_DEV : JDBC_URL_PROD);
+            String jdbcUrl;
+            if (Application.isDev) {
+                String dbPath = System.getProperty("DB_PATH", System.getenv().getOrDefault("DB_PATH", "../pvandy-test.db"));
+                jdbcUrl = "jdbc:sqlite:" + dbPath;
+            } else {
+                jdbcUrl = JDBC_URL_PROD;
+            }
+            connection = DriverManager.getConnection(jdbcUrl);
             
             // Initialize Google Cloud Storage for backups
             initializeGoogleCloudStorage();

@@ -48,6 +48,14 @@ CREATE TABLE IF NOT EXISTS auth (
     password TEXT
 );
 
+DELETE FROM ProjectTechnologies;
+DELETE FROM Projects;
+DELETE FROM SKILLS;
+DELETE FROM EDUCATION;
+DELETE FROM EXPERIENCE;
+DELETE FROM RESUME;
+DELETE FROM auth;
+
 INSERT INTO RESUME VALUES (1, 'Phillip', 'Software Engineer', 'Building great software.', 'Full career summary here.');
 INSERT INTO EXPERIENCE (resume_id, role, company, duration, description, order_text)
     VALUES (1, 'Senior Engineer', 'Acme Corp', '2020-2023', 'Led development efforts.', '1');
