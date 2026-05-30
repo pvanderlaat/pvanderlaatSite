@@ -3,15 +3,90 @@
 
 name: Deploy to Raspberry Pi
 
-# This is the trigger
 on:
   push:
     branches:
-      - main  # Or 'master', depending on your branch name
+      - main
 
 jobs:
+  # ── Job 1: fast unit tests (no frontend build needed) ──────────────────────
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install frontend dependencies
+        working-directory: react-app
+        run: npm ci --legacy-peer-deps
+
+      - name: Run frontend unit tests
+        working-directory: react-app
+        run: npm run test:ci
+
+      - name: Run backend unit + integration tests
+        run: mvn test -Dfrontend.skip=true
+
+  # ── Job 2: E2E browser tests (requires full build + real server) ───────────
+  e2e:
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build full application (frontend + backend)
+        run: mvn package -DskipTests
+
+      - name: Seed E2E test database
+        run: sqlite3 /tmp/e2e-test.db < e2e/seed/seed.sql
+
+      - name: Install Playwright and Chromium
+        working-directory: e2e
+        run: npm ci && npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        working-directory: e2e
+        run: npx playwright test
+        env:
+          DB_PATH: /tmp/e2e-test.db
+          CI: true
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/playwright-report/
+
+  # ── Job 3: deploy to Pi (only runs if both test jobs pass) ─────────────────
   deploy:
     runs-on: self-hosted
+    needs: e2e
 
     steps:
       - name: Check out repository
