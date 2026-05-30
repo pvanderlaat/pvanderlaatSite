@@ -32,6 +32,11 @@ export const ProjectDetailPage = () => {
     );
     const [isLoading, setIsLoading] = useState(!project);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [imageLoaded, setImageLoaded] = useState(false);
+
+    useEffect(() => {
+        setImageLoaded(false);
+    }, [project?.image_url]);
 
     function updateProjectFromData(data: Project[]) {
         setProjectsData(data);
@@ -122,7 +127,18 @@ export const ProjectDetailPage = () => {
             </Link>
             {project.image_url && (
                 <div className="mt-5 mb-5 flex justify-center">
-                    <img src={project.image_url} alt={project.title} className="relative max-h-64 w-auto rounded-lg" />
+                    <div className="relative w-full max-w-lg h-64 rounded-lg overflow-hidden bg-gray-700">
+                        {!imageLoaded && (
+                            <div className="absolute inset-0 bg-gray-700 animate-pulse rounded-lg" />
+                        )}
+                        <img
+                            src={project.image_url}
+                            alt={project.title}
+                            className={`absolute inset-0 h-full w-full object-contain rounded-lg transition-opacity duration-500 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
+                            onLoad={() => setImageLoaded(true)}
+                            onError={() => setImageLoaded(true)}
+                        />
+                    </div>
                 </div>
             )}
             {GlobalData.hasBearerToken() && (

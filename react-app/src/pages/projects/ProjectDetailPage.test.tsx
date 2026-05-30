@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ProjectDetailPage } from './ProjectDetailPage';
 import GlobalData from '../../globalData/GlobalData';
@@ -87,5 +87,57 @@ describe('ProjectDetailPage', () => {
         mockedMakeGetRequest.mockReturnValue(new Promise(() => {})); // never resolves
         renderWithRoute('1');
         expect(document.querySelector('.animate-spin')).toBeInTheDocument();
+    });
+});
+
+describe('ProjectDetailPage — image loading placeholder', () => {
+    const projectWithImage = {
+        project_id: 1,
+        title: 'Portfolio Site',
+        category: 'Web',
+        short_description: 'My personal site.',
+        long_description: 'Detailed description here.',
+        technologies: 'React, TypeScript',
+        image_url: 'https://example.com/image.jpg',
+    };
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockedGlobalData.getFromGlobalData.mockReturnValue([projectWithImage]);
+    });
+
+    test('shows shimmer placeholder while image is loading', () => {
+        renderWithRoute('1');
+        expect(document.querySelector('.animate-pulse')).toBeInTheDocument();
+    });
+
+    test('image is hidden before it loads', () => {
+        renderWithRoute('1');
+        const img = screen.getByRole('img', { name: 'Portfolio Site' });
+        expect(img).toHaveClass('opacity-0');
+    });
+
+    test('shimmer disappears and image becomes visible after onLoad fires', () => {
+        renderWithRoute('1');
+        const img = screen.getByRole('img', { name: 'Portfolio Site' });
+        fireEvent.load(img);
+        expect(document.querySelector('.animate-pulse')).not.toBeInTheDocument();
+        expect(img).toHaveClass('opacity-100');
+    });
+
+    test('shimmer disappears on image error so the page does not spin forever', () => {
+        renderWithRoute('1');
+        const img = screen.getByRole('img', { name: 'Portfolio Site' });
+        fireEvent.error(img);
+        expect(document.querySelector('.animate-pulse')).not.toBeInTheDocument();
+    });
+
+    test('no shimmer or image element when project has no image_url', () => {
+        mockedGlobalData.getFromGlobalData.mockReturnValue([
+            { ...projectWithImage, image_url: '' },
+        ]);
+        renderWithRoute('1');
+        expect(document.querySelector('.animate-pulse')).not.toBeInTheDocument();
+        expect(screen.queryByRole('img', { name: 'Portfolio Site' })).not.toBeInTheDocument();
     });
 });
