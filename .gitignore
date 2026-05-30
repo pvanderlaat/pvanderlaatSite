@@ -2,3 +2,10 @@ target/
 .DS_Store
 react-app/node/
 credentials.json
+
+# Node dependencies (covers e2e/ and any future JS packages at root level)
+node_modules/
+
+# Playwright outputs
+e2e/playwright-report/
+e2e/test-results/
