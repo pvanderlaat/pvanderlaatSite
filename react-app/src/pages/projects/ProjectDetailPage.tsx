@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { DeleteButton } from '../../components/DeleteButton';
 import { AddButton } from '../../components/AddButton';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useLocation } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
 import { makeGetRequest, makePostRequestForProjectImage } from '../../callApi/Fetch';
 import { LoadingMask } from '../../components/LoadingMask';
@@ -22,11 +22,18 @@ interface BaseFieldWrapperProps {
     richText?: boolean;
 }
 
+export function buildBackTo(state: unknown): string {
+    const category = (state as { category?: string } | null)?.category;
+    return category ? `/projects?category=${encodeURIComponent(category)}` : '/projects';
+}
+
 export const ProjectDetailPage = () => {
     const projectsKey = "projects";
     const projectTechKey = "projectTechnologies";
     const [projectsData, setProjectsData] = useState<Project[] | null>(GlobalData.getFromGlobalData(projectsKey) as Project[] | null);
     const { projectId } = useParams<{ projectId: string }>();
+    const location = useLocation();
+    const backTo = buildBackTo(location.state);
     const [project, setProject] = useState<Project | null | undefined>(
         projectsData ? projectsData.find(p => String(p.project_id) === projectId) : null
     );
@@ -108,7 +115,7 @@ export const ProjectDetailPage = () => {
             <div className="max-w-[90vw] mx-auto mt-24 p-6 text-center">
                 <p className="text-gray-300">Project not found.</p>
                 <Link
-                    to="/projects"
+                    to={backTo}
                     className="mt-4 bg-teal-500 text-white font-bold py-2 px-6 w-fit rounded-full hover:bg-teal-600 transition-colors duration-200 flex items-center mx-auto"
                 >
                     <ChevronLeft size={18} className="mr-2" /> Back to Projects
@@ -120,7 +127,7 @@ export const ProjectDetailPage = () => {
     return (
         <div className="max-w-7xl mx-auto p-6 md:p-8 lg:p-10 bg-gray-800 rounded-xl shadow-2xl mt-24 mb-10">
             <Link
-                to="/projects"
+                to={backTo}
                 className="bg-gray-700 text-white font-bold py-2 w-fit px-6 rounded-full hover:bg-gray-600 transition-colors duration-200 flex items-center mb-6"
             >
                 <ChevronLeft size={18} className="mr-2" /> Back to Projects

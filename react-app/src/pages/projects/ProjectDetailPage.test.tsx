@@ -1,6 +1,6 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
-import { ProjectDetailPage } from './ProjectDetailPage';
+import { ProjectDetailPage, buildBackTo } from './ProjectDetailPage';
 import GlobalData from '../../globalData/GlobalData';
 import { makeGetRequest } from '../../callApi/Fetch';
 
@@ -139,5 +139,27 @@ describe('ProjectDetailPage — image loading placeholder', () => {
         renderWithRoute('1');
         expect(document.querySelector('.animate-pulse')).not.toBeInTheDocument();
         expect(screen.queryByRole('img', { name: 'Portfolio Site' })).not.toBeInTheDocument();
+    });
+});
+
+describe('buildBackTo', () => {
+    test('returns /projects when state is null', () => {
+        expect(buildBackTo(null)).toBe('/projects');
+    });
+
+    test('returns /projects when state is undefined', () => {
+        expect(buildBackTo(undefined)).toBe('/projects');
+    });
+
+    test('returns /projects when state has no category', () => {
+        expect(buildBackTo({})).toBe('/projects');
+    });
+
+    test('returns /projects?category=X when state carries a category', () => {
+        expect(buildBackTo({ category: 'Web' })).toBe('/projects?category=Web');
+    });
+
+    test('URL-encodes the category value', () => {
+        expect(buildBackTo({ category: 'Mobile Apps' })).toBe('/projects?category=Mobile%20Apps');
     });
 });

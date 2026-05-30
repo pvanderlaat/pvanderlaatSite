@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
 import { makeGetRequest } from '../../callApi/Fetch';
 import { LoadingMask } from '../../components/LoadingMask';
@@ -11,7 +11,9 @@ export const ProjectsPage = () => {
     const projectsKey = "projects";
     const [projectsData, setProjectsData] = useState<Project[] | null>(GlobalData.getFromGlobalData(projectsKey) as Project[] | null);
     const [isLoading, setIsLoading] = useState(!projectsData);
-    const [filter, setFilter] = React.useState('All');
+    const [searchParams, setSearchParams] = useSearchParams();
+    const filter = searchParams.get('category') ?? 'All';
+    const setFilter = (cat: string) => setSearchParams(cat === 'All' ? {} : { category: cat }, { replace: false });
 
     async function fetchProjectsDataFromServer() {
         setIsLoading(true);
@@ -65,6 +67,7 @@ export const ProjectsPage = () => {
                         <div key={project.project_id} className="relative">
                             <Link
                                 to={`/projects/${project.project_id}`}
+                                state={{ category: filter !== 'All' ? filter : undefined }}
                                 className="block bg-gray-800 p-6 rounded-xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 cursor-pointer border border-gray-700"
                             >
                                 <h3 className="text-2xl font-bold text-white mb-2">{project.title}</h3>

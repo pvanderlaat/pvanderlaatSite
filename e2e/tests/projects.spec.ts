@@ -29,3 +29,31 @@ test.describe('Projects page', () => {
         await expect(page).toHaveURL(/\/projects\/\d+/);
     });
 });
+
+test.describe('Projects page — category filter persistence', () => {
+    test('category filter is preserved after browser back and app back', async ({ page }) => {
+        await page.goto('/projects');
+
+        // Filter by Web category
+        await page.getByRole('button', { name: 'Web' }).click();
+        await expect(page).toHaveURL(/[?&]category=Web/);
+
+        // Navigate into a project
+        await page.getByRole('heading', { name: 'Portfolio Site', level: 3 }).click();
+        await expect(page).toHaveURL(/\/projects\/\d+/);
+
+        // Browser back — category should be restored
+        await page.goBack();
+        await expect(page).toHaveURL(/[?&]category=Web/);
+        await expect(page.getByRole('button', { name: 'Web' })).toHaveClass(/bg-teal-500/);
+
+        // Navigate into the same project again
+        await page.getByRole('heading', { name: 'Portfolio Site', level: 3 }).click();
+        await expect(page).toHaveURL(/\/projects\/\d+/);
+
+        // App back button — category should still be restored
+        await page.getByText(/back to projects/i).click();
+        await expect(page).toHaveURL(/[?&]category=Web/);
+        await expect(page.getByRole('button', { name: 'Web' })).toHaveClass(/bg-teal-500/);
+    });
+});

@@ -1,7 +1,12 @@
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { ProjectsPage } from './ProjectsPage';
 import GlobalData from '../../globalData/GlobalData';
+
+const LocationDisplay = () => {
+    const location = useLocation();
+    return <div data-testid="location-search">{location.search}</div>;
+};
 
 jest.mock('../../globalData/GlobalData', () => ({
     __esModule: true,
@@ -40,10 +45,11 @@ const mockProjectsData = [
     },
 ];
 
-const renderPage = () =>
+const renderPage = (initialUrl = '/projects') =>
     render(
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[initialUrl]}>
             <ProjectsPage />
+            <LocationDisplay />
         </MemoryRouter>
     );
 
@@ -95,5 +101,47 @@ describe('ProjectsPage', () => {
         mockedGlobalData.getFromGlobalData.mockReturnValue(null);
         renderPage();
         expect(document.querySelector('.animate-spin')).toBeInTheDocument();
+    });
+});
+
+describe('ProjectsPage — URL-based category filter', () => {
+    beforeEach(() => {
+        mockedGlobalData.getFromGlobalData.mockReturnValue(mockProjectsData);
+    });
+
+    test('reads initial filter from ?category= URL param and shows only matching projects', () => {
+        renderPage('/projects?category=Web');
+        expect(screen.getByText('Portfolio Site')).toBeInTheDocument();
+        expect(screen.queryByText('CLI Tool')).not.toBeInTheDocument();
+    });
+
+    test('highlights the button matching the URL param', () => {
+        renderPage('/projects?category=Web');
+        expect(screen.getByRole('button', { name: 'Web' })).toHaveClass('bg-teal-500');
+        expect(screen.getByRole('button', { name: 'All' })).not.toHaveClass('bg-teal-500');
+    });
+
+    test('deep link to a different category filters to that category', () => {
+        renderPage('/projects?category=Tools');
+        expect(screen.getByText('CLI Tool')).toBeInTheDocument();
+        expect(screen.queryByText('Portfolio Site')).not.toBeInTheDocument();
+    });
+
+    test('All button is active when no category param is present', () => {
+        renderPage();
+        expect(screen.getByRole('button', { name: 'All' })).toHaveClass('bg-teal-500');
+        expect(screen.getByRole('button', { name: 'Web' })).not.toHaveClass('bg-teal-500');
+    });
+
+    test('clicking a category button adds ?category= to the URL', () => {
+        renderPage();
+        fireEvent.click(screen.getByRole('button', { name: 'Web' }));
+        expect(screen.getByTestId('location-search')).toHaveTextContent('?category=Web');
+    });
+
+    test('clicking All removes the category param from the URL', () => {
+        renderPage('/projects?category=Web');
+        fireEvent.click(screen.getByRole('button', { name: 'All' }));
+        expect(screen.getByTestId('location-search')).toHaveTextContent('');
     });
 });
