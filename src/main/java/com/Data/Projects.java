@@ -160,7 +160,9 @@ public class Projects {
 
     public static Map<String, Object> getDataForProjectId(String id) {
         Map<String, Object> data = new HashMap<String, Object>();
-        ArrayList<Map<String, String>> projectsData = Database.getSqlQuery("""
+        java.util.List<Object> params = new java.util.ArrayList<>();
+        params.add(id);
+        ArrayList<Map<String, String>> projectsData = Database.getSqlQueryPrepared("""
             SELECT
                 p.project_id,
                 p.title,
@@ -174,26 +176,28 @@ public class Projects {
             LEFT JOIN
                 ProjectTechnologies pt ON p.project_id = pt.project_id
             WHERE
-                p.project_id = """ + id + """
+                p.project_id = ?
             GROUP BY p.project_id, p.title, p.category, p.short_description, p.long_description, p.image_url;
-        """);
-        
+        """, params);
+
         data.put("projects", projectsData);
         return data;
     }
 
     public static Map<String, Object> getProjectImage(String id) {
         Map<String, Object> data = new HashMap<String, Object>();
-        ArrayList<Map<String, String>> projectsData = Database.getSqlQuery("""
+        java.util.List<Object> params = new java.util.ArrayList<>();
+        params.add(id);
+        ArrayList<Map<String, String>> projectsData = Database.getSqlQueryPrepared("""
             SELECT
                 p.image_url
             FROM
                 Projects p
             WHERE
-                p.project_id = """ + id + """
+                p.project_id = ?
             ;
-        """);
-        
+        """, params);
+
         data.put("project_" + id + "_image_url", projectsData);
         return data;
     }

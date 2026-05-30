@@ -90,6 +90,30 @@ public class Database {
         }
     }
 
+    public static ArrayList<Map<String, String>> getSqlQueryPrepared(String sql, java.util.List<Object> params) {
+        ArrayList<Map<String, String>> data = new ArrayList<Map<String, String>>();
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            if (params != null) {
+                for (int i = 0; i < params.size(); i++) {
+                    ps.setObject(i + 1, params.get(i));
+                }
+            }
+            ResultSet resultSet = ps.executeQuery();
+            while (resultSet.next()) {
+                ResultSetMetaData metaData = resultSet.getMetaData();
+                int columnCount = metaData.getColumnCount();
+                Map<String, String> result = new HashMap<String, String>();
+                for (int i = 1; i <= columnCount; i++) {
+                    result.put(metaData.getColumnName(i), resultSet.getString(i));
+                }
+                data.add(result);
+            }
+        } catch (SQLException e) {
+            System.err.println("Database Error during getSqlQueryPrepared: " + e.getMessage());
+        }
+        return data;
+    }
+
     public static Map<String, Object> getSqlQueryForSingleRow(String sqlQuery) {
         Map<String, Object> res = new HashMap<String, Object>();
         ArrayList<Map<String, String>> dataForSingleRow = getSqlQuery(sqlQuery);
