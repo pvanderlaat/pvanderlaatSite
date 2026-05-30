@@ -1,32 +1,44 @@
 import React, { useState, useEffect } from 'react';
-import { Home as HomeIcon, FileText, Briefcase, ChevronLeft } from 'lucide-react';
-import { BrowserRouter, Routes, Route, Link, useParams } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
-import { makeGetRequest, makePostRequest } from '../../callApi/Fetch';
+import { makeGetRequest } from '../../callApi/Fetch';
 import { LoadingMask } from '../../components/LoadingMask';
 import { EditFieldWrapper } from '../../components/EditFieldWrapper';
 import { DeleteButton } from '../../components/DeleteButton';
 import { AddButton } from '../../components/AddButton';
 import ResumeFileComponent from '../../components/ResumeFileComponent';
+import { ResumeData, Experience } from '../../types';
 
-// Component for the Resume page.
+interface BaseFieldWrapperProps {
+    html: React.ReactElement;
+    tableKey: string;
+    idField: string;
+    idValue: string | number;
+    field: string;
+    fieldText: string;
+    adminOnly?: boolean;
+    richText?: boolean;
+}
+
+type ExperienceWithOrder = Experience & { __order: number };
+
 export const ResumePage = () => {
     const resumeKey = "resume";
     const experienceKey = "experience";
     const educationKey = "education";
-    // Helper: sort experiences by integer `order_text`. Invalid / missing values go to the bottom.
-    const sortResumeExperience = (resume) => {
+
+    const sortResumeExperience = (resume: ResumeData | null | undefined): ResumeData | null | undefined => {
         if (!resume) return resume;
         const experiences = Array.isArray(resume.experience) ? [...resume.experience] : [];
-        const isIntegerString = (val) => {
+
+        const isIntegerString = (val: unknown): boolean => {
             if (val === null || val === undefined) return false;
             if (typeof val === 'number') return Number.isInteger(val);
             const s = String(val).trim();
             return /^-?\d+$/.test(s);
         };
 
-        const valid = [];
-        const invalid = [];
+        const valid: ExperienceWithOrder[] = [];
+        const invalid: Experience[] = [];
         experiences.forEach((exp) => {
             if (isIntegerString(exp?.order_text)) {
                 const parsed = parseInt(String(exp.order_text).trim(), 10);
@@ -35,21 +47,18 @@ export const ResumePage = () => {
                 invalid.push(exp);
             }
         });
+
         valid.sort((a, b) => a.__order - b.__order);
-        const sorted = valid.map((e) => {
-            const copy = { ...e };
-            delete copy.__order;
-            return copy;
-        }).concat(invalid);
+        const sorted = valid.map(({ __order, ...copy }): Experience => copy).concat(invalid);
         return { ...resume, experience: sorted };
     };
 
-    const initialResume = GlobalData.getFromGlobalData(resumeKey);
-    const [resumeData, setResumeData] = useState(() => sortResumeExperience(initialResume));
-    const applySortedResume = (newData) => setResumeData(sortResumeExperience(newData));
+    const initialResume = GlobalData.getFromGlobalData(resumeKey) as ResumeData | null;
+    const [resumeData, setResumeData] = useState<ResumeData | null | undefined>(() => sortResumeExperience(initialResume));
+    const applySortedResume = (newData: ResumeData) => setResumeData(sortResumeExperience(newData));
     const [isLoading, setIsLoading] = useState(!resumeData);
 
-    async function makeCallToServer(callback) {
+    async function makeCallToServer(callback: () => Promise<ResumeData>): Promise<ResumeData> {
         setIsLoading(true);
         const newResumeData = await callback();
         applySortedResume(newResumeData);
@@ -58,18 +67,15 @@ export const ResumePage = () => {
     }
 
     async function fetchResumeDataFromServer() {
-        const newResumeData = await makeCallToServer(() => makeGetRequest(resumeKey));
-        return newResumeData;
+        return makeCallToServer(() => makeGetRequest(resumeKey));
     }
 
-    useEffect(() => { if (!resumeData) fetchResumeDataFromServer() }, []);
+    useEffect(() => { if (!resumeData) fetchResumeDataFromServer(); }, []);
 
-    const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText, adminOnly, richText = false }) => (
+    const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText, adminOnly, richText = false }: BaseFieldWrapperProps) => (
         <EditFieldWrapper
-            startCallback={() => {
-                setIsLoading(true);
-            }}
-            endpoint={"resume"}
+            startCallback={() => setIsLoading(true)}
+            endpoint="resume"
             html={html}
             table={tableKey}
             idField={idField}
@@ -85,9 +91,9 @@ export const ResumePage = () => {
         />
     );
 
-    if (isLoading) {
-        return <LoadingMask />;
-    } else if (resumeData) {
+    if (isLoading) return <LoadingMask />;
+
+    if (resumeData) {
         return (
             <div>
                 <div className="max-w-7xl mx-auto p-6 md:p-8 lg:p-10 bg-gray-800 rounded-xl shadow-2xl mt-24 mb-10">
@@ -111,9 +117,7 @@ export const ResumePage = () => {
                         <div className="flex flex-row">
                             <h3 className="text-2xl font-semibold text-teal-400 mb-4">Experience</h3>
                             <AddButton
-                                onStart={() => {
-                                    setIsLoading(true);
-                                }}
+                                onStart={() => setIsLoading(true)}
                                 endpoint="resume"
                                 table="experience"
                                 idField="experience_id"
@@ -127,11 +131,9 @@ export const ResumePage = () => {
                         {resumeData.experience.map((exp, index) => (
                             <div key={index} className="mb-4 p-4 rounded-lg bg-gray-900 border border-gray-700 flex flex-col relative">
                                 <DeleteButton
-                                    onStart={() => {
-                                        setIsLoading(true);
-                                    }}
-                                    endpoint="resume" 
-                                    table="experience" 
+                                    onStart={() => setIsLoading(true)}
+                                    endpoint="resume"
+                                    table="experience"
                                     idField="experience_id"
                                     idValue={exp.experience_id}
                                     onSuccess={(newData) => {
@@ -175,12 +177,12 @@ export const ResumePage = () => {
                                     richText={true}
                                 />
                                 <BaseFieldWrapper
-                                    html={<p className="mt-2 text-gray-400">{exp.order_text}</p>}
+                                    html={<p className="mt-2 text-gray-400">{String(exp.order_text ?? '')}</p>}
                                     tableKey={experienceKey}
                                     idField="experience_id"
                                     idValue={exp.experience_id}
                                     field="order_text"
-                                    fieldText={exp.order_text}
+                                    fieldText={String(exp.order_text ?? '')}
                                     adminOnly={true}
                                 />
                             </div>
@@ -221,9 +223,7 @@ export const ResumePage = () => {
                         <div className="flex flex-row">
                             <h3 className="text-2xl font-semibold text-teal-400 mb-4">Skills</h3>
                             <AddButton
-                                onStart={() => {
-                                    setIsLoading(true);
-                                }}
+                                onStart={() => setIsLoading(true)}
                                 endpoint="resume"
                                 table="skills"
                                 onSuccess={async () => {
@@ -234,12 +234,10 @@ export const ResumePage = () => {
                         </div>
                         <div className="flex flex-wrap gap-4">
                             {resumeData.skills.map((skill, index) => (
-                                <div>
+                                <div key={index}>
                                     <DeleteButton
-                                        onStart={() => {
-                                            setIsLoading(true);
-                                        }}
-                                        endpoint="resume" 
+                                        onStart={() => setIsLoading(true)}
+                                        endpoint="resume"
                                         table="skills"
                                         idField="skill_id"
                                         idValue={skill.skill_id}
@@ -250,7 +248,7 @@ export const ResumePage = () => {
                                     />
                                     <BaseFieldWrapper
                                         html={
-                                            <span key={index} className="bg-teal-500 text-white px-4 py-2 rounded-full font-medium">
+                                            <span className="bg-teal-500 text-white px-4 py-2 rounded-full font-medium">
                                                 {skill.label}
                                             </span>
                                         }
@@ -266,6 +264,8 @@ export const ResumePage = () => {
                     </div>
                 </div>
             </div>
-        )
-    } else return (<div>Undefined behavior</div>);
-}
+        );
+    }
+
+    return <div>Undefined behavior</div>;
+};

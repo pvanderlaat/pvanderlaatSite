@@ -1,37 +1,52 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import GlobalData from '../globalData/GlobalData';
 import { useLocation } from 'react-router-dom';
 import { makePostRequest } from '../callApi/Fetch';
 
-// Unstyled button that wraps children and shows a dialog with a form on click to update the field and supports rich text.
-export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField, idValue, idField2, idValue2, field, fieldText, endCallback, adminOnly = false, richText = false }) => {
+interface EditFieldWrapperProps {
+    startCallback: () => void;
+    endpoint: string;
+    html: React.ReactElement;
+    table: string;
+    idField: string;
+    idValue: string | number;
+    idField2?: string;
+    idValue2?: string | number;
+    field: string;
+    fieldText: string;
+    endCallback: (newData: any) => void;
+    adminOnly?: boolean;
+    richText?: boolean;
+}
+
+export const EditFieldWrapper = ({
+    startCallback, endpoint, html, table, idField, idValue, idField2, idValue2,
+    field, fieldText, endCallback, adminOnly = false, richText = false
+}: EditFieldWrapperProps) => {
     const [open, setOpen] = useState(false);
     const [formValue, setFormValue] = useState(fieldText);
-
     const [hasBearerToken, setHasBearerToken] = useState(GlobalData.hasBearerToken());
     const location = useLocation();
+
     useEffect(() => {
         setHasBearerToken(GlobalData.hasBearerToken());
     }, [location]);
 
-    // If adminOnly is true and user is not authenticated, hide the field completely
-    if (adminOnly && !hasBearerToken) {
-        return null;
-    }
+    if (adminOnly && !hasBearerToken) return null;
 
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
-    const handleChange = (e) => setFormValue(e.target.value);
-    const handleSubmit = async (e) => {
+    const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => setFormValue(e.target.value);
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         startCallback();
 
-        const params = {
+        const params: Record<string, unknown> = {
             operation: 'update',
-            table: table,
-            idField: idField,
-            idValue: idValue,
-            field: field,
+            table,
+            idField,
+            idValue,
+            field,
             value: formValue,
         };
         if (idField2 && idValue2) {
@@ -40,36 +55,27 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField
         }
 
         const newData = await makePostRequest(endpoint, params);
-
         endCallback(newData);
         handleClose();
     };
-    
+
     if (!hasBearerToken) {
         return renderRichHtmlString(html);
     }
 
-    const content = () => {
-        if (html.props.children === null || html.props.children === undefined || html.props.children.trim() === '') {
+    const content = (): React.ReactNode => {
+        const children = (html.props as any).children as string | null | undefined;
+        if (children === null || children === undefined || children.trim() === '') {
             return (
-                <div
-                    style={{
-                        background: '#222',
-                        color: '#bbb',
-                        fontStyle: 'italic',
-                        animation: 'flashGray 2s infinite',
-                    }}
-                >
+                <div style={{ background: '#222', color: '#bbb', fontStyle: 'italic', animation: 'flashGray 2s infinite' }}>
                     Empty {field}
-                    <style>
-                        {`
-                @keyframes flashGray {
-                    0% { opacity: 1; }
-                    50% { opacity: 0.4; }
-                    100% { opacity: 0.9; }
-                }
-                `}
-                    </style>
+                    <style>{`
+                        @keyframes flashGray {
+                            0% { opacity: 1; }
+                            50% { opacity: 0.4; }
+                            100% { opacity: 0.9; }
+                        }
+                    `}</style>
                 </div>
             );
         }
@@ -98,56 +104,55 @@ export const EditFieldWrapper = ({ startCallback, endpoint, html, table, idField
         </div>
     );
 
-    function createElement(tag, content) {
+    function createElement(tag: string, children: React.ReactNode[]): React.ReactElement {
         switch (tag) {
             case 'a':
-                return <a className='underline text-blue-300 hover:text-blue-600' href={'https://' + content} target="_blank">{content}</a>;
+                return <a className='underline text-blue-300 hover:text-blue-600' href={'https://' + children} target="_blank">{children}</a>;
             case 'li':
-                return <div className='pl-10'><li className='text-left'>{content}</li></div>;
+                return <div className='pl-10'><li className='text-left'>{children}</li></div>;
             case 'b':
-                return <p className='font-bold mx-1'>{content}</p>;
+                return <p className='font-bold mx-1'>{children}</p>;
             case 'i':
-                return <p className='italic mx-1'>{content}</p>;
+                return <p className='italic mx-1'>{children}</p>;
             case 'div':
             default:
-                return <div className='flex text-left max-w-xl text-lg text-gray-300 leading-relaxed text-center'>{content}</div>;
+                return <div className='flex text-left max-w-xl text-lg text-gray-300 leading-relaxed text-center'>{children}</div>;
         }
     }
 
-    function renderRichHtmlString(htmlString) {
+    function renderRichHtmlString(htmlElement: React.ReactElement): React.ReactElement {
         if (richText === false) {
-            return htmlString;
+            return htmlElement;
         }
-        htmlString = htmlString.props.children;
+        const htmlString = (htmlElement.props as any).children as string;
 
-        function parse(str, startIndex = 0) {
-            const content = [];
+        interface ParseResult {
+            content: React.ReactNode[];
+            endIndex: number;
+            tag?: string;
+        }
+
+        function parse(str: string, startIndex: number = 0): ParseResult {
+            const content: React.ReactNode[] = [];
             let i = startIndex;
 
             while (i < str.length) {
                 if (str[i] === '<') {
                     let j = i;
-                    while (j < str.length && str[j] !== '>') {
-                        j++;
-                    }
+                    while (j < str.length && str[j] !== '>') j++;
                     const tag = str.slice(i + 1, j);
 
                     if (tag[0] === '/') {
-                        // Closing tag found, return what we've parsed
                         return { content, endIndex: j + 1, tag: tag.slice(1) };
                     } else {
-                        // Opening tag, recursively parse its content
                         const result = parse(str, j + 1);
                         const element = createElement(tag, result.content);
                         content.push(element);
                         i = result.endIndex;
                     }
                 } else {
-                    // Text content
                     let textEnd = i;
-                    while (textEnd < str.length && str[textEnd] !== '<') {
-                        textEnd++;
-                    }
+                    while (textEnd < str.length && str[textEnd] !== '<') textEnd++;
                     content.push(str.slice(i, textEnd));
                     i = textEnd;
                 }

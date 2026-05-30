@@ -1,31 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
 import { makeAuthPost } from '../../callApi/Fetch';
 import { LoadingMask } from '../../components/LoadingMask';
-import { EditFieldWrapper } from '../../components/EditFieldWrapper';
 
-// Component for the Auth page.
 export const AuthPage = () => {
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setIsLoading(true);
 
         try {
             const response = await makeAuthPost(password);
-            // const response = {ok: 'test', token: 'dummyToken2'}; // Dummy response for testing
-
             if (response) {
-                // Store token in cookie
                 GlobalData.setBearerToken(response);
-                // Navigation to home page on successful authentication
                 navigate('/');
             } else {
-                // Show alert on unsuccessful authentication
                 alert('Incorrect password');
             }
         } catch (error) {
@@ -35,9 +28,7 @@ export const AuthPage = () => {
         }
     };
 
-    if (isLoading) {
-        return <LoadingMask />;
-    }
+    if (isLoading) return <LoadingMask />;
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen text-center p-4">
@@ -62,4 +53,4 @@ export const AuthPage = () => {
             </form>
         </div>
     );
-}
+};
