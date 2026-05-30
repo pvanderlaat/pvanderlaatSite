@@ -1,3 +1,4 @@
+import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { HomePage } from './HomePage';
@@ -16,6 +17,11 @@ jest.mock('../../globalData/GlobalData', () => ({
 
 jest.mock('../../callApi/Fetch', () => ({
     makeGetRequest: jest.fn(),
+}));
+
+jest.mock('../../components/CachedImage', () => ({
+    CachedImage: ({ src, ...props }: React.ImgHTMLAttributes<HTMLImageElement> & { src: string }) =>
+        <img src={src} {...props} />,
 }));
 
 const mockedGlobalData = GlobalData as any;

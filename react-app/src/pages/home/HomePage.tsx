@@ -4,6 +4,7 @@ import GlobalData from '../../globalData/GlobalData';
 import { makeGetRequest } from '../../callApi/Fetch';
 import { LoadingMask } from '../../components/LoadingMask';
 import { EditFieldWrapper } from '../../components/EditFieldWrapper';
+import { CachedImage } from '../../components/CachedImage';
 import { ResumeData } from '../../types';
 import headshotImage from '../../headshot.jpeg';
 
@@ -57,7 +58,7 @@ export const HomePage = () => {
         return (
             <div className="flex flex-col items-center justify-center min-h-screen text-center p-4">
                 <div className="w-48 h-48 md:w-64 md:h-64 bg-gray-700 rounded-full mb-6 overflow-hidden border-4 border-teal-500 shadow-xl">
-                    <img src={headshotImage} alt="Profile" className="w-full h-full object-cover" />
+                    <CachedImage src={headshotImage} alt="Profile" className="w-full h-full object-cover" />
                 </div>
                 <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-2">Hello, I'm {resumeData.name}.</h2>
                 <BaseFieldWrapper

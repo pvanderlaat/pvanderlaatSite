@@ -6,6 +6,7 @@ import { Link, useParams, useLocation } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
 import { makeGetRequest, makePostRequestForProjectImage } from '../../callApi/Fetch';
 import { LoadingMask } from '../../components/LoadingMask';
+import { CachedImage } from '../../components/CachedImage';
 import { EditFieldWrapper } from '../../components/EditFieldWrapper';
 import { Project } from '../../types';
 
@@ -138,7 +139,7 @@ export const ProjectDetailPage = () => {
                         {!imageLoaded && (
                             <div className="absolute inset-0 bg-gray-700 animate-pulse rounded-lg" />
                         )}
-                        <img
+                        <CachedImage
                             src={project.image_url}
                             alt={project.title}
                             className={`absolute inset-0 h-full w-full object-contain rounded-lg transition-opacity duration-500 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}

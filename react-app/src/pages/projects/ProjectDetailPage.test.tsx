@@ -1,3 +1,4 @@
+import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ProjectDetailPage, buildBackTo } from './ProjectDetailPage';
@@ -18,6 +19,11 @@ jest.mock('../../callApi/Fetch', () => ({
     makeGetRequest: jest.fn(),
     makePostRequest: jest.fn(),
     makePostRequestForProjectImage: jest.fn(),
+}));
+
+jest.mock('../../components/CachedImage', () => ({
+    CachedImage: ({ src, ...props }: React.ImgHTMLAttributes<HTMLImageElement> & { src: string }) =>
+        <img src={src} {...props} />,
 }));
 
 const mockedGlobalData = GlobalData as any;
