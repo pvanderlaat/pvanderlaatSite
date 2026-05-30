@@ -30,6 +30,7 @@ export const HomePage = () => {
         return newResumeData;
     }
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => { if (!resumeData) fetchResumeDataFromServer(); }, []);
 
     const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText, richText = false }: BaseFieldWrapperProps) => (

@@ -107,7 +107,7 @@ export const EditFieldWrapper = ({
     function createElement(tag: string, children: React.ReactNode[]): React.ReactElement {
         switch (tag) {
             case 'a':
-                return <a className='underline text-blue-300 hover:text-blue-600' href={'https://' + children} target="_blank">{children}</a>;
+                return <a className='underline text-blue-300 hover:text-blue-600' href={'https://' + children} target="_blank" rel="noreferrer">{children}</a>;
             case 'li':
                 return <div className='pl-10'><li className='text-left'>{children}</li></div>;
             case 'b':

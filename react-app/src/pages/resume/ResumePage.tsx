@@ -70,6 +70,7 @@ export const ResumePage = () => {
         return makeCallToServer(() => makeGetRequest(resumeKey));
     }
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => { if (!resumeData) fetchResumeDataFromServer(); }, []);
 
     const BaseFieldWrapper = ({ html, tableKey, idField, idValue, field, fieldText, adminOnly, richText = false }: BaseFieldWrapperProps) => (

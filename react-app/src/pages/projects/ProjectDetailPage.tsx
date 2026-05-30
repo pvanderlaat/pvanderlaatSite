@@ -72,6 +72,7 @@ export const ProjectDetailPage = () => {
         }
     };
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => { if (!projectsData) fetchProjectsDataFromServer(); }, []);
 
     const BaseFieldWrapper = ({ html, tableKey, idField, idValue, idField2, idValue2, field, fieldText, adminOnly, richText = false }: BaseFieldWrapperProps) => (

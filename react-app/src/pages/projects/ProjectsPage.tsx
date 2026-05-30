@@ -21,6 +21,7 @@ export const ProjectsPage = () => {
         return newProjectsData;
     }
 
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => { if (!projectsData) fetchProjectsDataFromServer(); }, []);
 
     if (isLoading) return <LoadingMask />;
