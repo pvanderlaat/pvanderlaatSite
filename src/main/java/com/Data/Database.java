@@ -19,8 +19,8 @@ import com.google.cloud.storage.StorageOptions;
 
 public class Database {
     private static final String JDBC_URL_PROD = "jdbc:sqlite:/pvandy.db";
-    // private static final String JDBC_URL_DEV = "jdbc:sqlite:../pvandy-test.db";
-    private static final String JDBC_URL_DEV = "jdbc:sqlite:/pvandy-test.db";
+    private static final String JDBC_URL_DEV = "jdbc:sqlite:" +
+        System.getenv().getOrDefault("DB_PATH", "../pvandy-test.db");
     private static Connection connection = null;
     
     // Backup tracking

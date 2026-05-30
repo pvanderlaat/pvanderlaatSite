@@ -39,6 +39,8 @@ WORKDIR /app
 # Copy *only* the built JAR file from the 'build' stage
 COPY --from=build /app/target/*.jar app.jar
 
+ENV DB_PATH=/pvandy-test.db
+
 # Expose the port that Spring Boot runs on by default
 EXPOSE 8080
 
