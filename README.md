@@ -1,5 +1,6 @@
 Mvn commands for testing
 - mvn clean install
+- mvn clean spring-boot:run -Dspring-boot.run.arguments="isDev"   → full clean + rebuild frontend + rebuild backend + run, WITHOUT running tests (preferred for local dev)
 - mvn package -Dfrontend.skip=true → if you want to rebuild the java binary without rebuilding the frontend (takes a while)
 - mvn spring-boot:run -Dspring-boot.run.arguments="isDev"
 
@@ -25,3 +26,6 @@ E2E browser tests (run from e2e/)
 - npx playwright test                    → run all Playwright tests headlessly (server auto-starts)
 - npx playwright test --headed           → run with browser visible
 - npx playwright show-report             → open last test report in browser
+
+Run all tests at once (run from pvanderlaatSite/)
+- ./scripts/run-all-tests.sh   → runs frontend unit, backend unit+integration, and E2E tests in sequence and prints a unified pass/fail summary
