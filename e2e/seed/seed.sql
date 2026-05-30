@@ -55,6 +55,7 @@ DELETE FROM EDUCATION;
 DELETE FROM EXPERIENCE;
 DELETE FROM RESUME;
 DELETE FROM auth;
+DELETE FROM sqlite_sequence WHERE name IN ('Projects','EXPERIENCE','EDUCATION','SKILLS');
 
 INSERT INTO RESUME VALUES (1, 'Phillip', 'Software Engineer', 'Building great software.', 'Full career summary here.');
 INSERT INTO EXPERIENCE (resume_id, role, company, duration, description, order_text)

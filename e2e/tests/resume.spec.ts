@@ -10,7 +10,7 @@ test.describe('Resume page', () => {
     });
 
     test('renders Summary section', async ({ page }) => {
-        await expect(page.getByText('Summary')).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Summary' })).toBeVisible();
         await expect(page.getByText(/full career summary/i)).toBeVisible();
     });
 

@@ -10,7 +10,7 @@ test.describe('Projects page', () => {
     });
 
     test('renders seeded project card', async ({ page }) => {
-        await expect(page.getByText('Portfolio Site')).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Portfolio Site', level: 3 })).toBeVisible();
         await expect(page.getByText('My personal portfolio site.')).toBeVisible();
     });
 
@@ -21,11 +21,11 @@ test.describe('Projects page', () => {
 
     test('clicking a category filter hides non-matching projects', async ({ page }) => {
         await page.getByRole('button', { name: 'Web' }).click();
-        await expect(page.getByText('Portfolio Site')).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Portfolio Site', level: 3 })).toBeVisible();
     });
 
     test('clicking a project card navigates to the detail page', async ({ page }) => {
-        await page.getByText('Portfolio Site').click();
+        await page.getByRole('heading', { name: 'Portfolio Site', level: 3 }).click();
         await expect(page).toHaveURL(/\/projects\/\d+/);
     });
 });
