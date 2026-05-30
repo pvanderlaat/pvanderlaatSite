@@ -2,9 +2,11 @@ package com;
 
 import com.Data.Auth;
 import com.Data.Database;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
@@ -15,6 +17,13 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mockStatic;
 
 class AuthTest {
+
+    private static String secretHash;
+
+    @BeforeAll
+    static void generateHashes() {
+        secretHash = new BCryptPasswordEncoder().encode("secret");
+    }
 
     @BeforeEach
     void resetAuthState() throws Exception {
@@ -104,7 +113,7 @@ class AuthTest {
     void isValidPasswordReturnsTrueForCorrectPassword() {
         try (MockedStatic<Database> db = mockStatic(Database.class)) {
             db.when(() -> Database.getSqlQueryForSingleRow(anyString()))
-                    .thenReturn(Map.of("password", "secret"));
+                    .thenReturn(Map.of("password", secretHash));
             assertTrue(Auth.isValidPassWord("secret"));
         }
     }
@@ -113,7 +122,7 @@ class AuthTest {
     void isValidPasswordReturnsFalseForWrongPassword() {
         try (MockedStatic<Database> db = mockStatic(Database.class)) {
             db.when(() -> Database.getSqlQueryForSingleRow(anyString()))
-                    .thenReturn(Map.of("password", "secret"));
+                    .thenReturn(Map.of("password", secretHash));
             assertFalse(Auth.isValidPassWord("wrong"));
         }
     }
@@ -122,7 +131,7 @@ class AuthTest {
     void isValidPasswordResetsRetryCountOnSuccess() throws Exception {
         try (MockedStatic<Database> db = mockStatic(Database.class)) {
             db.when(() -> Database.getSqlQueryForSingleRow(anyString()))
-                    .thenReturn(Map.of("password", "secret"));
+                    .thenReturn(Map.of("password", secretHash));
             Auth.isValidPassWord("wrong");
             Auth.isValidPassWord("wrong");
             Auth.isValidPassWord("secret");
@@ -134,7 +143,7 @@ class AuthTest {
     void isValidPasswordBlocksAfterTenFailedAttempts() {
         try (MockedStatic<Database> db = mockStatic(Database.class)) {
             db.when(() -> Database.getSqlQueryForSingleRow(anyString()))
-                    .thenReturn(Map.of("password", "secret"));
+                    .thenReturn(Map.of("password", secretHash));
             for (int i = 0; i < 10; i++) {
                 Auth.isValidPassWord("wrong");
             }

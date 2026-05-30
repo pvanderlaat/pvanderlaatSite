@@ -2,6 +2,7 @@ package com;
 
 import com.Data.Database;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -88,8 +89,9 @@ class IntegrationTest {
         Database.writeSqlQuery(
             "INSERT INTO ProjectTechnologies VALUES (1,'Java');"
         );
+        String hashedPw = new BCryptPasswordEncoder().encode("testpassword");
         Database.writeSqlQuery(
-            "INSERT INTO auth VALUES ('testpassword');"
+            "INSERT INTO auth VALUES ('" + hashedPw + "');"
         );
     }
 

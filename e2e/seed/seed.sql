@@ -67,4 +67,4 @@ INSERT INTO Projects (title, category, short_description, long_description)
     VALUES ('Portfolio Site', 'Web', 'My personal portfolio site.', 'A full-stack site built with Spring Boot and React.');
 INSERT INTO ProjectTechnologies VALUES (1, 'React');
 INSERT INTO ProjectTechnologies VALUES (1, 'TypeScript');
-INSERT INTO auth VALUES ('testpassword');
+INSERT INTO auth VALUES ('$2a$10$qeM1y0NL4F98RifFcHcyv.9iF/HzvgVviuGh5Txd2JS4bGFYo0bQK');

@@ -3,11 +3,13 @@ package com.Data;
 import java.util.Map;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 public class Auth {
     private static String bearerToken;
     private static LocalDateTime tokenGeneratedTime;
     private static int retryCount = 0;
+    private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     public static boolean isValidPassWord(String password) {
         retryCount++;
@@ -15,11 +17,12 @@ public class Auth {
         if (retryCount > 10) {
             return false;
         }
-       boolean res = password.equals(Auth.getAuthPassword().get("password"));
-       if (res) {
-           retryCount = 0;
-       }
-       return res;
+        String storedHash = (String) Auth.getAuthPassword().get("password");
+        boolean res = encoder.matches(password, storedHash);
+        if (res) {
+            retryCount = 0;
+        }
+        return res;
     }
     
     public static Map<String, Object> getAuthPassword() {
