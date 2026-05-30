@@ -5,7 +5,7 @@ interface CachedImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
     src: string;
 }
 
-export const CachedImage = ({ src, ...props }: CachedImageProps) => {
+export const CachedImage = ({ src, alt, ...props }: CachedImageProps) => {
     const [resolvedSrc, setResolvedSrc] = useState<string | null>(() => lookupCachedImageUrl(src));
 
     useEffect(() => {
@@ -23,5 +23,5 @@ export const CachedImage = ({ src, ...props }: CachedImageProps) => {
     }, [src]);
 
     if (!resolvedSrc) return null;
-    return <img src={resolvedSrc} {...props} />;
+    return <img src={resolvedSrc} alt={alt} {...props} />;
 };
