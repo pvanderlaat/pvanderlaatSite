@@ -14,7 +14,7 @@ const NUM_SLICES = SLICES.length;
 const SLICE_ANGLE = (2 * Math.PI) / NUM_SLICES;
 const FRICTION = 0.985;
 const MIN_SPEED = 0.001;
-const MAX_SIZE = 420;
+const MAX_SIZE = 300;
 
 function drawWheel(ctx: CanvasRenderingContext2D, rotation: number, size: number) {
     const cx = size / 2;
@@ -47,7 +47,6 @@ function drawWheel(ctx: CanvasRenderingContext2D, rotation: number, size: number
         ctx.restore();
     }
 
-    // Center circle
     ctx.beginPath();
     ctx.arc(cx, cy, size / 14, 0, 2 * Math.PI);
     ctx.fillStyle = '#1a1a2e';
@@ -72,7 +71,14 @@ export const SpinPage = () => {
     const [size, setSize] = useState(MAX_SIZE);
 
     useEffect(() => {
-        const update = () => setSize(Math.min(MAX_SIZE, window.innerWidth - 32));
+        const update = () => {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const byWidth = w - 32;
+            // Reserve ~240px for: navbar, title, legend strip, button, result
+            const byHeight = h - 240;
+            setSize(Math.min(MAX_SIZE, byWidth, Math.max(120, byHeight)));
+        };
         update();
         window.addEventListener('resize', update);
         return () => window.removeEventListener('resize', update);
@@ -94,9 +100,7 @@ export const SpinPage = () => {
     const animate = useCallback(() => {
         velocityRef.current *= FRICTION;
         rotationRef.current += velocityRef.current;
-
         draw();
-
         if (Math.abs(velocityRef.current) > MIN_SPEED) {
             animFrameRef.current = requestAnimationFrame(animate);
         } else {
@@ -126,51 +130,53 @@ export const SpinPage = () => {
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 pt-16 px-4">
-            <h1 className="text-3xl font-bold text-white mb-8 tracking-wide">Spin the Wheel</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-white mb-3 sm:mb-4 tracking-wide">
+                Spin the Wheel
+            </h1>
 
-            <div className="flex flex-col lg:flex-row items-center lg:items-start gap-6 w-full max-w-2xl justify-center">
-                {/* Wheel */}
-                <div className="relative flex-shrink-0" style={{ width: size, height: size }}>
-                    {/* Pointer */}
-                    <div
-                        className="absolute z-10"
-                        style={{
-                            top: -pointerH * 0.33,
-                            left: '50%',
-                            transform: 'translateX(-50%)',
-                            width: 0,
-                            height: 0,
-                            borderLeft: `${pointerW}px solid transparent`,
-                            borderRight: `${pointerW}px solid transparent`,
-                            borderTop: `${pointerH}px solid #fff`,
-                            filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))',
-                        }}
-                    />
-                    <canvas ref={canvasRef} width={size} height={size} className="rounded-full" />
-                </div>
+            {/* Legend strip — wraps naturally on small screens */}
+            <div className="flex flex-wrap justify-center gap-x-3 sm:gap-x-5 gap-y-1 mb-4 sm:mb-6 max-w-lg">
+                {SLICES.map((slice) => (
+                    <div key={slice.label} className="flex items-center gap-1 text-xs sm:text-sm text-gray-300">
+                        <span
+                            className="inline-block w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-sm flex-shrink-0"
+                            style={{ backgroundColor: slice.color }}
+                        />
+                        <span className="font-bold text-gray-400">{slice.label}</span>
+                        <span>{slice.topic}</span>
+                    </div>
+                ))}
+            </div>
 
-                {/* Legend */}
-                <div className="bg-gray-800 border border-gray-700 rounded-xl p-4 shadow-lg w-full lg:w-auto">
-                    <p className="text-gray-400 text-xs font-semibold uppercase tracking-widest mb-3">Legend</p>
-                    <ul className="space-y-2">
-                        {SLICES.map((slice) => (
-                            <li key={slice.label} className="flex items-center gap-2 text-sm text-gray-200">
-                                <span
-                                    className="inline-block w-4 h-4 rounded-sm flex-shrink-0"
-                                    style={{ backgroundColor: slice.color }}
-                                />
-                                <span className="font-bold text-gray-400">{slice.label}</span>
-                                <span>{slice.topic}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
+            {/* Wheel */}
+            <div className="relative flex-shrink-0" style={{ width: size, height: size + pointerH }}>
+                <div
+                    className="absolute z-10"
+                    style={{
+                        top: 0,
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        width: 0,
+                        height: 0,
+                        borderLeft: `${pointerW}px solid transparent`,
+                        borderRight: `${pointerW}px solid transparent`,
+                        borderTop: `${pointerH}px solid #fff`,
+                        filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))',
+                    }}
+                />
+                <canvas
+                    ref={canvasRef}
+                    width={size}
+                    height={size}
+                    className="rounded-full absolute"
+                    style={{ top: pointerH }}
+                />
             </div>
 
             <button
                 onClick={spin}
                 disabled={spinning}
-                className={`mt-10 px-10 py-4 text-lg font-bold rounded-full transition-all duration-200 shadow-lg
+                className={`mt-4 sm:mt-8 px-8 sm:px-10 py-3 sm:py-4 text-base sm:text-lg font-bold rounded-full transition-all duration-200 shadow-lg
                     ${spinning
                         ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
                         : 'bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white cursor-pointer'
@@ -180,10 +186,10 @@ export const SpinPage = () => {
             </button>
 
             {winner !== null && !spinning && (
-                <div className="mt-6 text-2xl font-semibold text-white text-center px-4">
+                <div className="mt-3 sm:mt-5 text-lg sm:text-2xl font-semibold text-white text-center px-4">
                     Landed on{' '}
                     <span
-                        className="px-3 py-1 rounded-lg font-bold"
+                        className="px-2 sm:px-3 py-1 rounded-lg font-bold"
                         style={{ backgroundColor: SLICES[winner].color }}
                     >
                         {SLICES[winner].topic}
