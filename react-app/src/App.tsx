@@ -14,6 +14,7 @@ import { ResumePage } from './pages/resume/ResumePage';
 import { ProjectsPage } from './pages/projects/ProjectsPage';
 import { AuthPage } from './pages/auth/AuthPage';
 import { ProjectDetailPage } from './pages/projects/ProjectDetailPage';
+import { SpinPage } from './pages/spin/SpinPage';
 import GlobalData from './globalData/GlobalData';
 
 const NavHeader = () => {
@@ -57,6 +58,7 @@ const App = () => {
                         <Route path="/projects" element={<ProjectsPage />} />
                         <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
                         <Route path="/auth" element={<AuthPage />} />
+                        <Route path="/spin" element={<SpinPage />} />
                     </Routes>
                 </main>
                 <footer className="w-full text-center py-4 bg-gray-900 border-t border-gray-700 text-gray-400 text-sm mt-8"></footer>
