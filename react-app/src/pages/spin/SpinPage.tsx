@@ -75,7 +75,7 @@ export const SpinPage = () => {
             const w = window.innerWidth;
             const h = window.innerHeight;
             const byWidth = w - 32;
-            // Reserve ~240px for: navbar, title, legend strip, button, result
+            // Reserve ~240px for: navbar, title, legend strip, button, result.
             const byHeight = h - 240;
             setSize(Math.min(MAX_SIZE, byWidth, Math.max(120, byHeight)));
         };
