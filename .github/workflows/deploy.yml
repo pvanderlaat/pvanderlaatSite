@@ -11,7 +11,7 @@ on:
 jobs:
   # ── Job 1: fast unit tests (no frontend build needed) ──────────────────────
   test:
-    runs-on: ubuntu-24.04  # pinned: Playwright does not yet support ubuntu-latest (26.04)
+    runs-on: ubuntu-26.04
 
     steps:
       - name: Check out repository
@@ -41,7 +41,7 @@ jobs:
 
   # ── Job 2: E2E browser tests (requires full build + real server) ───────────
   e2e:
-    runs-on: ubuntu-24.04  # pinned: Playwright does not yet support ubuntu-latest (26.04)
+    runs-on: ubuntu-26.04
     needs: test
 
     steps:
