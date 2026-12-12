@@ -39,6 +39,9 @@ jobs:
       - name: Run backend unit + integration tests
         run: mvn test -Dfrontend.skip=true
 
+      - name: Run deploy script tests
+        run: ./scripts/tests/deploy.test.sh
+
   # ── Job 2: E2E browser tests (requires full build + real server) ───────────
   e2e:
     runs-on: ubuntu-26.04
@@ -91,10 +94,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Run Docker Command
-        run: |
-          echo "Starting deployment on Raspberry Pi..."
-          docker rm -f $(docker ps -aq) || true
-          docker system prune -a -f
-          docker build -t my-spring-app .
-          docker run -p 8080:8080 -d -v $(pwd)/../../../../pvanderlaatSiteParent/pvandy.db:/pvandy.db -v $(pwd)/../../../../pvanderlaatSiteParent/resume:/resume -v $(pwd)/../../../../pvanderlaatSiteParent/pvanderlaatSite/credentials.json:/credentials.json my-spring-app
+      # Replaces only the pvandy-site container, binds 8080 to localhost,
+      # and keeps the telemetry folder. See scripts/deploy.sh.
+      - name: Deploy pvandy-site container
+        run: ./scripts/deploy.sh
+        env:
+          GIT_SHA: ${{ github.sha }}
