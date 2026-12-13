@@ -10,6 +10,7 @@ FAIL="\033[0;31m✗\033[0m"
 FRONTEND_RC=0
 BACKEND_RC=0
 E2E_RC=0
+SCRIPTS_RC=0
 
 # ── 1. Frontend unit tests ────────────────────────────────────────────────────
 echo ""
@@ -19,7 +20,15 @@ echo "════════════════════════�
 (cd react-app && npm run test:ci)
 FRONTEND_RC=$?
 
-# ── 2. Backend unit + integration tests ──────────────────────────────────────
+# ── 2. Deploy script tests ───────────────────────────────────────────────────
+echo ""
+echo "══════════════════════════════════════════════"
+echo " Deploy script tests"
+echo "══════════════════════════════════════════════"
+./scripts/tests/deploy.test.sh
+SCRIPTS_RC=$?
+
+# ── 3. Backend unit + integration tests ──────────────────────────────────────
 echo ""
 echo "══════════════════════════════════════════════"
 echo " Backend unit + integration tests"
@@ -27,7 +36,7 @@ echo "════════════════════════�
 mvn test -Dfrontend.skip=true
 BACKEND_RC=$?
 
-# ── 3. E2E browser tests ──────────────────────────────────────────────────────
+# ── 4. E2E browser tests ──────────────────────────────────────────────────────
 echo ""
 echo "══════════════════════════════════════════════"
 echo " E2E browser tests"
@@ -55,11 +64,13 @@ echo " TEST SUMMARY"
 echo "══════════════════════════════════════════════"
 [ $FRONTEND_RC -eq 0 ] && echo -e " $PASS  Frontend unit tests" \
                         || echo -e " $FAIL  Frontend unit tests"
+[ $SCRIPTS_RC -eq 0 ]  && echo -e " $PASS  Deploy script tests" \
+                        || echo -e " $FAIL  Deploy script tests"
 [ $BACKEND_RC -eq 0 ]  && echo -e " $PASS  Backend unit + integration tests" \
                         || echo -e " $FAIL  Backend unit + integration tests"
 [ $E2E_RC -eq 0 ]      && echo -e " $PASS  E2E browser tests" \
                         || echo -e " $FAIL  E2E browser tests"
 echo ""
 
-[ $FRONTEND_RC -ne 0 ] || [ $BACKEND_RC -ne 0 ] || [ $E2E_RC -ne 0 ] && exit 1
+[ $FRONTEND_RC -ne 0 ] || [ $SCRIPTS_RC -ne 0 ] || [ $BACKEND_RC -ne 0 ] || [ $E2E_RC -ne 0 ] && exit 1
 exit 0

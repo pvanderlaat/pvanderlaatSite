@@ -41,10 +41,14 @@ COPY --from=build /app/target/*.jar app.jar
 
 ENV DB_PATH=/pvandy-test.db
 
+# Commit being deployed, passed by scripts/deploy.sh (--build-arg GIT_SHA=...)
+ARG GIT_SHA=unknown
+ENV GIT_SHA=$GIT_SHA
+
 # Expose the port that Spring Boot runs on by default
 EXPOSE 8080
 
 # The command to run the application when the container starts
 ENTRYPOINT ["java", "-jar", "app.jar"]
 
-# docker build -t my-spring-app . && docker run -p 8080:8080 my-spring-app isDev
+# docker build -t pvandy-site . && docker run -p 127.0.0.1:8080:8080 pvandy-site isDev
