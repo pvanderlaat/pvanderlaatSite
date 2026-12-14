@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const E2E_DB_PATH = '/tmp/e2e-test.db';
+const E2E_TELEMETRY_DIR = '/tmp/e2e-telemetry';
 
 export default defineConfig({
     testDir: './tests',
@@ -21,7 +22,7 @@ export default defineConfig({
     ],
 
     webServer: {
-        command: `java -DDB_PATH=${E2E_DB_PATH} -jar ../target/pvandy-rest-service.jar isDev`,
+        command: `java -DDB_PATH=${E2E_DB_PATH} -DTELEMETRY_DIR=${E2E_TELEMETRY_DIR} -jar ../target/pvandy-rest-service.jar isDev`,
         url: 'http://localhost:8080',
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

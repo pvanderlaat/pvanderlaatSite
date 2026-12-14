@@ -94,6 +94,7 @@
                 <configuration>
                     <systemPropertyVariables>
                         <DB_PATH>:memory:</DB_PATH>
+                        <TELEMETRY_DIR>${project.build.directory}/test-telemetry</TELEMETRY_DIR>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

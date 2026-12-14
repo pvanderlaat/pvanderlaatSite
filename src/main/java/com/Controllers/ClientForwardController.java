@@ -74,7 +74,7 @@ public class ClientForwardController {
      * Handle the requests that should be forwarded to react.
      */
     @RequestMapping(value = { "/home", "/resume", "/projects", "/project", "/auth",
-            "/projects/*", "/spin" }, produces = MediaType.TEXT_HTML_VALUE)
+            "/projects/*", "/spin", "/stats", "/admin/telemetry" }, produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody
     public String resolvePathWithData(HttpServletRequest request) throws JsonProcessingException {
         // Get the requested path (e.g., "/home", "/projects/123").

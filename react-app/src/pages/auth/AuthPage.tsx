@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
 import { makeAuthPost } from '../../callApi/Fetch';
 import { LoadingMask } from '../../components/LoadingMask';
@@ -8,6 +8,8 @@ export const AuthPage = () => {
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
+    // Pages that send you here on a 401 pass where to come back to.
+    const returnTo = (useLocation().state as { from?: string } | null)?.from ?? '/';
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -17,7 +19,7 @@ export const AuthPage = () => {
             const response = await makeAuthPost(password);
             if (response) {
                 GlobalData.setBearerToken(response);
-                navigate('/');
+                navigate(returnTo);
             } else {
                 alert('Incorrect password');
             }
