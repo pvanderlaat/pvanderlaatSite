@@ -119,9 +119,25 @@ public class IngestController {
                 p.put("name", b.name());
                 p.put("properties", b.propertiesJson());
             }
-            telemetry.record(TelemetryEvent.of(b.type(), now, p));
+            telemetry.record(TelemetryEvent.of(b.type(), eventTime(b.clientTs(), now), p));
         }
         return ResponseEntity.noContent().build();
+    }
+
+    /** How far back a client event time is trusted. Rollups wait this long (RollupJobs). */
+    static final long MAX_CLIENT_AGE_MS = 15 * 60_000L;
+    /** How far ahead of the server a client clock may run. */
+    static final long MAX_CLIENT_SKEW_MS = 60_000L;
+
+    /**
+     * The event's ts: the browser's own time t when it is within the last 15 minutes and not in
+     * the future (allowing 60 s of clock skew); otherwise the arrival time. Batched items then
+     * keep the times they happened instead of all sharing their batch's arrival time.
+     */
+    static long eventTime(Long clientTs, long arrival) {
+        if (clientTs == null) return arrival;
+        if (clientTs < arrival - MAX_CLIENT_AGE_MS || clientTs > arrival + MAX_CLIENT_SKEW_MS) return arrival;
+        return clientTs;
     }
 
     private ResponseEntity<Void> rateLimited(RateLimiter.Decision d, long now, String ua, String ipHash, String netHash) {

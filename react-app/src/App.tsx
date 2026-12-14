@@ -17,6 +17,7 @@ import { AuthPage } from './pages/auth/AuthPage';
 import { ProjectDetailPage } from './pages/projects/ProjectDetailPage';
 import { SpinPage } from './pages/spin/SpinPage';
 import { PageTracker } from './telemetry/PageTracker';
+import { ScrollToTop } from './components/ScrollToTop';
 import { LoadingMask } from './components/LoadingMask';
 import GlobalData from './globalData/GlobalData';
 
@@ -55,6 +56,7 @@ const App = () => {
     GlobalData.initializeGlobalData();
     return (
         <BrowserRouter>
+            <ScrollToTop />
             <PageTracker />
             <div className="bg-gray-900 text-gray-200 min-h-screen font-sans">
                 <NavHeader />

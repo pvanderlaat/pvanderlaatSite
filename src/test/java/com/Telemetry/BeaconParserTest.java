@@ -48,7 +48,7 @@ class BeaconParserTest {
     @Test
     void dropsUnknownFields() throws Exception {
         BeaconParser.Beacon b = one("{\"type\":\"web.pageview\",\"path\":\"/\",\"ip\":\"1.2.3.4\",\"cookie\":\"x\"}");
-        assertEquals(BeaconParser.Beacon.pageview("/", null, null, null, null), b);
+        assertEquals(BeaconParser.Beacon.pageview("/", null, null, null, null, null), b);
     }
 
     @Test
@@ -98,15 +98,32 @@ class BeaconParserTest {
             + "{\"kind\":\"click\",\"name\":\"project-open-button\",\"id\":\"9\",\"parents\":[\"projects-grid\",\"project-card\"],\"ms\":5}");
         assertEquals(List.of(), p.dropped());
         assertEquals(List.of(
-            BeaconParser.Beacon.interaction("/projects", "impression", "project-card", "9", "projects-grid", 2300L),
-            BeaconParser.Beacon.interaction("/projects", "click", "project-open-button", "9", "projects-grid > project-card", null)),
+            BeaconParser.Beacon.interaction("/projects", "impression", "project-card", "9", "projects-grid", 2300L, null),
+            BeaconParser.Beacon.interaction("/projects", "click", "project-open-button", "9", "projects-grid > project-card", null, null)),
             p.beacons());
     }
 
     @Test
     void topLevelElementsHaveNoParentsAndEmptyIdsAreNull() throws Exception {
         BeaconParser.Parsed p = interactions("{\"kind\":\"impression\",\"name\":\"home-hero\",\"id\":\"\",\"parents\":[],\"ms\":1000}");
-        assertEquals(BeaconParser.Beacon.interaction("/projects", "impression", "home-hero", null, null, 1000L), p.beacons().get(0));
+        assertEquals(BeaconParser.Beacon.interaction("/projects", "impression", "home-hero", null, null, 1000L, null), p.beacons().get(0));
+    }
+
+    @Test
+    void readsTheClientEventTimeOnPageviewsAndInteractionItems() throws Exception {
+        assertEquals(1765720000000L, one("{\"type\":\"web.pageview\",\"path\":\"/\",\"t\":1765720000000}").clientTs());
+        BeaconParser.Parsed p = interactions(
+            "{\"kind\":\"impression\",\"name\":\"home-hero\",\"ms\":1000,\"t\":1765720000000},"
+            + "{\"kind\":\"click\",\"name\":\"home-hero\",\"t\":1765720004000}");
+        assertEquals(List.of(1765720000000L, 1765720004000L), p.beacons().stream().map(BeaconParser.Beacon::clientTs).toList());
+    }
+
+    @Test
+    void ignoresAMissingOrNonIntegerClientTime() throws Exception {
+        for (String t : List.of("", ",\"t\":\"1765720000000\"", ",\"t\":1765720000000.5", ",\"t\":null", ",\"t\":1e40")) {
+            assertNull(one("{\"type\":\"web.pageview\",\"path\":\"/\"" + t + "}").clientTs(), t);
+            assertNull(interactions("{\"kind\":\"click\",\"name\":\"home-hero\"" + t + "}").beacons().get(0).clientTs(), t);
+        }
     }
 
     @Test

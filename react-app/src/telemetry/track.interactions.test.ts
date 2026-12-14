@@ -116,8 +116,8 @@ describe('impressions', () => {
         trackPageview('/projects/9', 'k2'); // route change ends the page view
         flushInteractions();
         expect(await sentItems()).toEqual([
-            { path: '/projects', kind: 'impression', name: 'projects-grid', parents: [], ms: 2_500 },
-            { path: '/projects', kind: 'impression', name: 'project-card', id: '9', parents: ['projects-grid'], ms: 2_500 },
+            { path: '/projects', kind: 'impression', name: 'projects-grid', parents: [], ms: 2_500, t: 1_000_000 },
+            { path: '/projects', kind: 'impression', name: 'project-card', id: '9', parents: ['projects-grid'], ms: 2_500, t: 1_000_000 },
         ]);
     });
 
@@ -187,7 +187,7 @@ describe('impressions', () => {
         now += 1_000;
         trackPageview('/', 'k2');
         flushInteractions();
-        expect(await sentItems()).toEqual([{ path: '/resume', kind: 'impression', name: 'resume-experience', parents: [], ms: 1_000 }]);
+        expect(await sentItems()).toEqual([{ path: '/resume', kind: 'impression', name: 'resume-experience', parents: [], ms: 1_000, t: 1_000_000 }]);
     });
 
     test('elements added later are picked up by the MutationObserver', async () => {
@@ -204,11 +204,40 @@ describe('impressions', () => {
         FakeIO.instance!.fire(el, true);
         now += 1_500;
         setVisibility('hidden');
-        expect(await sentItems()).toEqual([{ path: '/', kind: 'impression', name: 'home-hero', parents: [], ms: 1_500 }]);
+        expect(await sentItems()).toEqual([{ path: '/', kind: 'impression', name: 'home-hero', parents: [], ms: 1_500, t: 1_000_000 }]);
         setVisibility('visible');
         now += 2_000;
         setVisibility('hidden');
         expect(await sentItems()).toHaveLength(1);
+    });
+});
+
+describe('event time', () => {
+    test('items in one batch keep the times they happened', async () => {
+        const hero = addTracked('<div data-log="home-hero"><a data-log="home-projects-button">Go</a></div>');
+        place(hero, 0, 200);
+        trackPageview('/', 'k1');
+        FakeIO.instance!.fire(hero, true);
+        now += 400;                               // 0.4 s: too short
+        place(hero, 900, 200);
+        window.dispatchEvent(new Event('scroll'));
+        now += 1_000;
+        place(hero, 0, 200);
+        window.dispatchEvent(new Event('scroll')); // the stretch that counts starts here
+        const seenAt = now;
+        now += 1_200;
+        (hero.querySelector('a') as Element).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        const firstClick = now;
+        now += 3_000;
+        (hero.querySelector('a') as Element).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        trackPageview('/projects', 'k2');
+        flushInteractions();
+        const items = await sentItems();
+        expect(items.map(i => [i.kind, i.name, i.t])).toEqual([
+            ['click', 'home-projects-button', firstClick],
+            ['click', 'home-projects-button', firstClick + 3_000],
+            ['impression', 'home-hero', seenAt], // the link was never placed on screen
+        ]);
     });
 });
 
@@ -221,7 +250,7 @@ describe('clicks', () => {
         (card.querySelector('#icon') as Element).dispatchEvent(new MouseEvent('click', { bubbles: true }));
         flushInteractions();
         expect(await sentItems()).toEqual([
-            { path: '/projects', kind: 'click', name: 'project-open-button', id: '9', parents: ['projects-grid', 'project-card'] },
+            { path: '/projects', kind: 'click', name: 'project-open-button', id: '9', parents: ['projects-grid', 'project-card'], t: 1_000_000 },
         ]);
     });
 

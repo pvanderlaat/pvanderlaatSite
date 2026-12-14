@@ -40,7 +40,7 @@ export function trackPageview(path: string, locationKey?: string): void {
     if (locationKey !== undefined && locationKey === lastLocationKey) return;
     lastLocationKey = locationKey;
     startPageView(path);
-    const event: Record<string, unknown> = { type: 'web.pageview', path, sw: window.screen?.width };
+    const event: Record<string, unknown> = { type: 'web.pageview', path, sw: window.screen?.width, t: Date.now() };
     if (isFirstPage) {
         if (document.referrer) event.referrer = document.referrer;
         const utm = new URLSearchParams(window.location.search).get('utm_source');
@@ -71,6 +71,10 @@ export function track(name: string, props?: EventProps): void {
 //
 // Batching: items are queued and sent every 5 seconds, plus a final beacon when the page is
 // hidden. Each request stays under the server's 2 KB body limit.
+//
+// Event time: page views and items carry t, when they happened by this browser's clock (a
+// click's moment; an impression's start of its first stretch of at least 1 second). The
+// server uses t when it is recent, so a batch's items keep their own times.
 
 export const MIN_VISIBLE_MS = 1_000;
 export const MAX_VISIBLE_MS = 600_000;
@@ -83,6 +87,7 @@ type InteractionItem = {
     id?: string;
     parents?: string[];
     ms?: number;
+    t: number;
 };
 
 interface ElementState {
@@ -93,6 +98,7 @@ interface ElementState {
     since: number | null; // start of the current visible stretch
     visibleMs: number;
     qualified: boolean; // had one stretch of at least 1 second
+    seenAt: number | null; // start of the first stretch of at least 1 second
     sent: boolean;
 }
 
@@ -137,7 +143,7 @@ function stateFor(el: Element): ElementState {
     if (!s) {
         s = {
             el, name: el.getAttribute('data-log') ?? '', id: el.getAttribute('data-log-id') || undefined,
-            parents: parentNames(el), since: null, visibleMs: 0, qualified: false, sent: false,
+            parents: parentNames(el), since: null, visibleMs: 0, qualified: false, seenAt: null, sent: false,
         };
         states.set(key, s);
     }
@@ -162,7 +168,10 @@ export function meetsVisibilityRule(el: Element): boolean {
 function closeStretch(s: ElementState, now: number): void {
     if (s.since === null) return;
     const stretch = now - s.since;
-    if (stretch >= MIN_VISIBLE_MS) s.qualified = true;
+    if (stretch >= MIN_VISIBLE_MS && !s.qualified) {
+        s.qualified = true;
+        s.seenAt = s.since;
+    }
     s.visibleMs += stretch;
     s.since = null;
 }
@@ -192,7 +201,10 @@ function queueImpressions(now: number): void {
         s.sent = true;
         queue.push({
             path: currentPath,
-            item: { kind: 'impression', name: s.name, id: s.id, parents: s.parents, ms: Math.min(s.visibleMs, MAX_VISIBLE_MS) },
+            item: {
+                kind: 'impression', name: s.name, id: s.id, parents: s.parents,
+                ms: Math.min(s.visibleMs, MAX_VISIBLE_MS), t: s.seenAt ?? now,
+            },
         });
     });
 }
@@ -227,7 +239,10 @@ function onClick(event: Event): void {
     if (!el || currentPath === null) return;
     queue.push({
         path: currentPath,
-        item: { kind: 'click', name: el.getAttribute('data-log') ?? '', id: el.getAttribute('data-log-id') || undefined, parents: parentNames(el) },
+        item: {
+            kind: 'click', name: el.getAttribute('data-log') ?? '', id: el.getAttribute('data-log-id') || undefined,
+            parents: parentNames(el), t: Date.now(),
+        },
     });
 }
 
