@@ -12,8 +12,15 @@ Deploy (Raspberry Pi)
 - The deploy job in .github/workflows/deploy.yml runs scripts/deploy.sh on the Pi on every push to main.
 - It builds pvandy-site:latest (GIT_SHA passed as a build arg), replaces the pvandy-site container and any other container
   publishing port 8080 (others such as cloudflared survive), binds 8080 to 127.0.0.1, restarts unless stopped, mounts ../telemetry
-  (created if missing) and /sys/class/thermal read-only, then prunes dangling images and build cache older than 7 days.
+  (created if missing), then prunes dangling images and build cache older than 7 days.
 - ./scripts/tests/deploy.test.sh   → tests deploy.sh against a fake docker binary (no Docker or Pi needed)
+
+Telemetry (phase 2: visitor analytics)
+- telemetry.db lives in /telemetry in production and in ../telemetry in dev (override with -DTELEMETRY_DIR=... or the
+  TELEMETRY_DIR env var). The folder is created if missing; if it can't be opened, telemetry is disabled and the site still works.
+- Without Cloudflare in front (local dev), events have no geo fields and ip_source=peer.
+- Public stats: /stats (GET /api/stats/summary). Admin: /admin/telemetry (log in at /auth first; the token lasts 5 minutes).
+- All rollup hours and days are UTC. Rollups run at 5 past each hour; raw rows are pruned nightly at 03:30 UTC after 90 days.
 
 Frontend commands (run from react-app/)
 - npx tsc --noEmit          → type-check only, no output files (fast way to catch TS errors)

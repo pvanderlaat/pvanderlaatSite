@@ -39,8 +39,6 @@ WORKDIR /app
 # Copy *only* the built JAR file from the 'build' stage
 COPY --from=build /app/target/*.jar app.jar
 
-ENV DB_PATH=/pvandy-test.db
-
 # Commit being deployed, passed by scripts/deploy.sh (--build-arg GIT_SHA=...)
 ARG GIT_SHA=unknown
 ENV GIT_SHA=$GIT_SHA

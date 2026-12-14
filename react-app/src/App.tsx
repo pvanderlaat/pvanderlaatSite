@@ -7,6 +7,7 @@ page where people can explore my different projects and sort by categories,
 and then an individual project page containing more details about each project.
 */
 
+import { lazy, Suspense } from 'react';
 import { Home as HomeIcon, FileText, Briefcase } from 'lucide-react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { HomePage } from './pages/home/HomePage';
@@ -15,7 +16,13 @@ import { ProjectsPage } from './pages/projects/ProjectsPage';
 import { AuthPage } from './pages/auth/AuthPage';
 import { ProjectDetailPage } from './pages/projects/ProjectDetailPage';
 import { SpinPage } from './pages/spin/SpinPage';
+import { PageTracker } from './telemetry/PageTracker';
+import { LoadingMask } from './components/LoadingMask';
 import GlobalData from './globalData/GlobalData';
+
+// The telemetry pages carry the chart library; load them only when visited.
+const StatsPage = lazy(() => import('./pages/stats/StatsPage').then(m => ({ default: m.StatsPage })));
+const AdminTelemetryPage = lazy(() => import('./pages/admin/AdminTelemetryPage').then(m => ({ default: m.AdminTelemetryPage })));
 
 const NavHeader = () => {
     return (
@@ -48,6 +55,7 @@ const App = () => {
     GlobalData.initializeGlobalData();
     return (
         <BrowserRouter>
+            <PageTracker />
             <div className="bg-gray-900 text-gray-200 min-h-screen font-sans">
                 <NavHeader />
                 <main className="pt-4 px-4">
@@ -59,6 +67,8 @@ const App = () => {
                         <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
                         <Route path="/auth" element={<AuthPage />} />
                         <Route path="/spin" element={<SpinPage />} />
+                        <Route path="/stats" element={<Suspense fallback={<LoadingMask />}><StatsPage /></Suspense>} />
+                        <Route path="/admin/telemetry" element={<Suspense fallback={<LoadingMask />}><AdminTelemetryPage /></Suspense>} />
                     </Routes>
                 </main>
                 <footer className="w-full text-center py-4 bg-gray-900 border-t border-gray-700 text-gray-400 text-sm mt-8"></footer>

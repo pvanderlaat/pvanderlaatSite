@@ -4,8 +4,8 @@
 #
 # - Replaces only the pvandy-site container; other containers (cloudflared) survive.
 # - Binds port 8080 to 127.0.0.1 so it is reachable only by the host's tunnel.
-# - Mounts the telemetry folder and, read-only, the host's thermal zone.
-# - Removes whatever container is publishing port 8080 before starting the new one.
+# - Mounts the telemetry folder.
+# - Frees port 8080 if any other container holds it.
 # - Prunes dangling images and build cache older than a week.
 #
 # Environment:
@@ -42,7 +42,7 @@ fi
 
 docker rm -f "$CONTAINER" || true
 
-# Free port 8080 from any other container still holding it.
+# Frees port 8080 if any other container holds it.
 docker ps -q --filter publish=8080 | xargs -r docker rm -f
 
 docker run -d --name "$CONTAINER" --restart unless-stopped \
@@ -52,7 +52,6 @@ docker run -d --name "$CONTAINER" --restart unless-stopped \
     -v "$PARENT/resume:/resume" \
     -v "$PARENT/pvanderlaatSite/credentials.json:/credentials.json" \
     -v "$PARENT/telemetry:/telemetry" \
-    -v /sys/class/thermal:/host/thermal:ro \
     "$IMAGE:latest"
 
 docker image prune -f   # removes only untagged images (the previous :latest build)
