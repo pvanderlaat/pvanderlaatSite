@@ -92,6 +92,7 @@ public class RollupJobs {
             store.writeTransaction(c -> {
                 Rollups.rollupHour(c, h);
                 Rollups.rollupDay(c, Rollups.dayOf(h), h + Rollups.HOUR_MS);
+                Rollups.rollupDayElements(c, Rollups.dayOf(h), h + Rollups.HOUR_MS);
                 Rollups.writeMeta(c, LAST_HOUR_KEY, Long.toString(h));
                 return null;
             });

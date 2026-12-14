@@ -98,11 +98,11 @@ export const ResumePage = () => {
         return (
             <div>
                 <div className="max-w-7xl mx-auto p-6 md:p-8 lg:p-10 bg-gray-800 rounded-xl shadow-2xl mt-24 mb-10">
-                    <div className="flex justify-between w-full border-b-2 border-teal-500">
+                    <div data-log="resume-header" className="flex justify-between w-full border-b-2 border-teal-500">
                         <h2 className="text-4xl font-bold text-white mb-6 pb-2">Resume</h2>
                         <ResumeFileComponent />
                     </div>
-                    <div className="mb-8">
+                    <div className="mb-8" data-log="resume-summary">
                         <h3 className="text-2xl font-semibold text-teal-400 mb-2">Summary</h3>
                         <BaseFieldWrapper
                             html={<p className="text-gray-300 leading-relaxed">{resumeData.summary}</p>}
@@ -114,7 +114,7 @@ export const ResumePage = () => {
                             richText={true}
                         />
                     </div>
-                    <div className="mb-8">
+                    <div className="mb-8" data-log="resume-experience">
                         <div className="flex flex-row">
                             <h3 className="text-2xl font-semibold text-teal-400 mb-4">Experience</h3>
                             <AddButton
@@ -130,7 +130,7 @@ export const ResumePage = () => {
                             />
                         </div>
                         {resumeData.experience.map((exp, index) => (
-                            <div key={index} className="mb-4 p-4 rounded-lg bg-gray-900 border border-gray-700 flex flex-col relative">
+                            <div key={index} className="mb-4 p-4 rounded-lg bg-gray-900 border border-gray-700 flex flex-col relative" data-log="resume-experience-item" data-log-id={String(exp.experience_id)}>
                                 <DeleteButton
                                     onStart={() => setIsLoading(true)}
                                     endpoint="resume"
@@ -189,7 +189,7 @@ export const ResumePage = () => {
                             </div>
                         ))}
                     </div>
-                    <div className="mb-8">
+                    <div className="mb-8" data-log="resume-education">
                         <h3 className="text-2xl font-semibold text-teal-400 mb-4">Education</h3>
                         {resumeData.education.map((edu, index) => (
                             <div key={index} className="mb-4 p-4 rounded-lg bg-gray-900 border border-gray-700 flex flex-col">
@@ -220,7 +220,7 @@ export const ResumePage = () => {
                             </div>
                         ))}
                     </div>
-                    <div>
+                    <div data-log="resume-skills">
                         <div className="flex flex-row">
                             <h3 className="text-2xl font-semibold text-teal-400 mb-4">Skills</h3>
                             <AddButton

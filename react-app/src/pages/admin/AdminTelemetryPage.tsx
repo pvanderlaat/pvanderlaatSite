@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getAdminVisitors, NamedCount, UnauthorizedError, VisitorsReport } from '../../telemetry/api';
+import {
+    ElementsFilter, ElementsReport, getAdminElements, getAdminVisitors, NamedCount, UnauthorizedError, VisitorsReport,
+} from '../../telemetry/api';
 import { BreakdownTable, DailyChart, percent, StatTile } from '../../telemetry/TelemetryViews';
+import { ElementsTab } from './ElementsTab';
 
 export const ADMIN_TELEMETRY_PATH = '/admin/telemetry';
 
@@ -19,20 +22,30 @@ const sessionColumns = [
     { label: 'Bounces', value: (r: { bounces: number }) => r.bounces, numeric: true },
 ];
 
-/** Private /admin/telemetry. Phase 2 has the Visitors tab; later phases add the others. */
+type Tab = 'visitors' | 'elements';
+const TABS: { id: Tab; label: string }[] = [
+    { id: 'visitors', label: 'Visitors' },
+    { id: 'elements', label: 'Elements' },
+];
+
+/** Private /admin/telemetry: the Visitors and Elements tabs; later phases add the others. */
 export const AdminTelemetryPage = () => {
     const navigate = useNavigate();
+    const [tab, setTab] = useState<Tab>('visitors');
     const [from, setFrom] = useState(daysAgo(29));
     const [to, setTo] = useState(daysAgo(0));
     const [report, setReport] = useState<VisitorsReport | null>(null);
+    const [elements, setElements] = useState<ElementsReport | null>(null);
+    const [filter, setFilter] = useState<ElementsFilter>({});
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
-    const load = useCallback(async (f: string, t: string) => {
+    const load = useCallback(async (t: Tab, f: string, to: string, elementsFilter: ElementsFilter) => {
         setLoading(true);
         setError(null);
         try {
-            setReport(await getAdminVisitors(f, t));
+            if (t === 'visitors') setReport(await getAdminVisitors(f, to));
+            else setElements(await getAdminElements(f, to, elementsFilter));
         } catch (e) {
             if (e instanceof UnauthorizedError) {
                 navigate('/auth', { state: { from: ADMIN_TELEMETRY_PATH } });
@@ -44,8 +57,9 @@ export const AdminTelemetryPage = () => {
         }
     }, [navigate]);
 
+    // Reload when the tab or the elements filter changes; the date range applies on Refresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    useEffect(() => { load(from, to); }, []);
+    useEffect(() => { load(tab, from, to, filter); }, [tab, filter]);
 
     return (
         <div className="container mx-auto pt-24 pb-8 space-y-6">
@@ -53,12 +67,22 @@ export const AdminTelemetryPage = () => {
                 <div>
                     <h2 className="text-4xl font-extrabold text-white">Telemetry</h2>
                     <nav className="mt-3 flex gap-2" aria-label="Telemetry tabs">
-                        <span className="px-3 py-1 rounded bg-teal-600 text-white text-sm" aria-current="page">Visitors</span>
+                        {TABS.map(t => (
+                            <button
+                                key={t.id}
+                                type="button"
+                                onClick={() => setTab(t.id)}
+                                aria-current={tab === t.id ? 'page' : undefined}
+                                className={`px-3 py-1 rounded text-sm ${tab === t.id ? 'bg-teal-600 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}
+                            >
+                                {t.label}
+                            </button>
+                        ))}
                     </nav>
                 </div>
                 <form
                     className="flex flex-wrap items-end gap-2 text-sm"
-                    onSubmit={(e) => { e.preventDefault(); load(from, to); }}
+                    onSubmit={(e) => { e.preventDefault(); load(tab, from, to, filter); }}
                 >
                     <label className="flex flex-col text-gray-400">From (UTC)
                         <input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)}
@@ -75,7 +99,8 @@ export const AdminTelemetryPage = () => {
             </header>
 
             {error && <p className="text-red-400" role="alert">{error}</p>}
-            {report && <VisitorsTab report={report} />}
+            {tab === 'visitors' && report && <VisitorsTab report={report} />}
+            {tab === 'elements' && elements && <ElementsTab report={elements} filter={filter} onFilter={setFilter} />}
         </div>
     );
 };

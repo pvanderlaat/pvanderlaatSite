@@ -103,11 +103,62 @@ public final class Rollups {
         }
     }
 
+    /**
+     * Element stats over human interactions in [?1, ?2), grouped by the given columns of
+     * path, name, item_id ('' when none) and day. Optional filters: ?3 path, ?4 name, ?5 item
+     * id (bind null for none). Columns: the group columns, then impressions, clicks, unique
+     * viewers, unique clickers and the median visible ms of impressions.
+     */
+    public static String elementStatsSql(String groupColumns, boolean topLevelOnly) {
+        return """
+            WITH i AS (SELECT path, name, COALESCE(item_id, '') AS item_id, date(ts / 1000, 'unixepoch') AS day,
+                              kind, visible_ms, visitor_hash
+                       FROM interactions WHERE ts >= ?1 AND ts < ?2 AND %s
+                         AND (?3 IS NULL OR path = ?3) AND (?4 IS NULL OR name = ?4)
+                         AND (?5 IS NULL OR COALESCE(item_id, '') = ?5) %s),
+            m AS (SELECT %s, visible_ms,
+                    ROW_NUMBER() OVER (PARTITION BY %s ORDER BY visible_ms) AS rn,
+                    COUNT(*) OVER (PARTITION BY %s) AS cnt
+                  FROM i WHERE kind = 'impression' AND visible_ms IS NOT NULL),
+            med AS (SELECT %s, AVG(visible_ms) AS median_visible_ms
+                    FROM m WHERE rn IN ((cnt + 1) / 2, (cnt + 2) / 2) GROUP BY %s)
+            SELECT %s, SUM(kind = 'impression'), SUM(kind = 'click'),
+                   COUNT(DISTINCT CASE WHEN kind = 'impression' THEN visitor_hash END),
+                   COUNT(DISTINCT CASE WHEN kind = 'click' THEN visitor_hash END),
+                   MAX(median_visible_ms)
+            FROM i LEFT JOIN med USING (%s)
+            GROUP BY %s
+            """.formatted(HUMAN, topLevelOnly ? "AND parents IS NULL" : "",
+                groupColumns, groupColumns, groupColumns, groupColumns, groupColumns,
+                groupColumns, groupColumns, groupColumns);
+    }
+
+    /** Recomputes one day's rows in rollup_daily_elements from raw interactions in [day start, min(day end, upTo)). */
+    public static void rollupDayElements(Connection c, LocalDate day, long upTo) throws SQLException {
+        long from = dayStart(day);
+        long to = Math.min(from + DAY_MS, upTo);
+        try (PreparedStatement del = c.prepareStatement("DELETE FROM rollup_daily_elements WHERE day = ?")) {
+            del.setString(1, day.toString());
+            del.executeUpdate();
+        }
+        String sql = "INSERT INTO rollup_daily_elements (path, name, item_id, impressions, clicks, viewers, clickers,"
+            + " median_visible_ms, day) SELECT *, ?6 FROM (" + elementStatsSql("path, name, item_id", false) + ")";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, from);
+            ps.setLong(2, to);
+            ps.setNull(3, java.sql.Types.VARCHAR);
+            ps.setNull(4, java.sql.Types.VARCHAR);
+            ps.setNull(5, java.sql.Types.VARCHAR);
+            ps.setString(6, day.toString());
+            ps.executeUpdate();
+        }
+    }
+
     /** Deletes raw rows older than the retention window. Returns rows deleted. */
     public static int pruneRaw(Connection c, long now) throws SQLException {
         long cutoff = now - RAW_RETENTION_DAYS * DAY_MS;
         int total = 0;
-        for (String table : new String[] {"pageviews", "custom_events", "security_events"}) {
+        for (String table : new String[] {"pageviews", "custom_events", "interactions", "security_events"}) {
             try (PreparedStatement ps = c.prepareStatement("DELETE FROM " + table + " WHERE ts < ?")) {
                 ps.setLong(1, cutoff);
                 total += ps.executeUpdate();

@@ -2,6 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { ProjectsPage } from './ProjectsPage';
 import GlobalData from '../../globalData/GlobalData';
+import { dataLogTags, trackedParents } from '../../telemetry/testTags';
 
 const LocationDisplay = () => {
     const location = useLocation();
@@ -143,5 +144,18 @@ describe('ProjectsPage — URL-based category filter', () => {
         renderPage('/projects?category=Web');
         fireEvent.click(screen.getByRole('button', { name: 'All' }));
         expect(screen.getByTestId('location-search')).toHaveTextContent('');
+    });
+
+    test('tags the grid, filters, cards and open buttons for telemetry', () => {
+        renderPage();
+        expect(dataLogTags()).toEqual([
+            'projects-filters', 'project-filter-button#All', 'project-filter-button#Web', 'project-filter-button#Tools',
+            'projects-grid',
+            'project-card#1', 'project-open-button#1',
+            'project-card#2', 'project-open-button#2',
+        ]);
+        const open = screen.getByText('Portfolio Site').closest('a')!;
+        expect(open).toHaveAttribute('data-log', 'project-open-button');
+        expect(trackedParents(open)).toEqual(['projects-grid', 'project-card']);
     });
 });

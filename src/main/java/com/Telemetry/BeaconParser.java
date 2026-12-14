@@ -20,9 +20,14 @@ import java.util.regex.Pattern;
  *   {"type":"web.pageview","path":"/projects","referrer":"https://news.ycombinator.com/item?id=1",
  *    "sw":1440,"utm_source":"newsletter"}
  *   {"type":"web.event","path":"/resume","name":"resume_download","props":{"format":"pdf"}}
+ *   {"type":"web.interaction","path":"/projects","items":[
+ *     {"kind":"impression","name":"project-card","id":"9","parents":["projects-grid"],"ms":2300},
+ *     {"kind":"click","name":"project-open-button","id":"9","parents":["projects-grid","project-card"]}]}
  *
- * Unknown fields are dropped. A body that isn't JSON, an unknown type or a bad event name
- * rejects the whole request as bad_beacon.
+ * Unknown fields are dropped. A body that isn't JSON, an unknown type or a bad custom event
+ * name rejects the whole request as bad_beacon. An interaction item with a bad element name
+ * (not ^[a-z0-9-]{1,48}$), an id over 32 characters, a bad parent name or an unknown kind is
+ * dropped on its own and reported in Parsed.dropped, so the rest of the batch still counts.
  */
 public final class BeaconParser {
     public static final int MAX_EVENTS_PER_REQUEST = 50;
@@ -33,6 +38,12 @@ public final class BeaconParser {
     static final int MAX_PROP_VALUE = 64;
     static final int MAX_REFERRER = 512;
     static final int MAX_UTM = 64;
+    /** data-log element names. */
+    static final Pattern ELEMENT_NAME = Pattern.compile("^[a-z0-9-]{1,48}$");
+    static final int MAX_ITEM_ID = 32;
+    static final int MAX_PARENTS = 10;
+    /** Visible time is capped at 10 minutes. */
+    static final long MAX_VISIBLE_MS = 600_000;
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
@@ -42,7 +53,24 @@ public final class BeaconParser {
 
     /** A validated beacon event, before server enrichment. Fields not used by its type are null. */
     public record Beacon(String type, String path, String referrer, String referrerDomain,
-                         String utmSource, String screenBucket, String name, String propertiesJson) { }
+                         String utmSource, String screenBucket, String name, String propertiesJson,
+                         String kind, String itemId, String parents, Long visibleMs) {
+
+        static Beacon pageview(String path, String referrer, String domain, String utm, String bucket) {
+            return new Beacon(TelemetryEvent.PAGEVIEW, path, referrer, domain, utm, bucket, null, null, null, null, null, null);
+        }
+
+        static Beacon customEvent(String path, String name, String propertiesJson) {
+            return new Beacon(TelemetryEvent.CUSTOM_EVENT, path, null, null, null, null, name, propertiesJson, null, null, null, null);
+        }
+
+        static Beacon interaction(String path, String kind, String name, String itemId, String parents, Long visibleMs) {
+            return new Beacon(TelemetryEvent.INTERACTION, path, null, null, null, null, name, null, kind, itemId, parents, visibleMs);
+        }
+    }
+
+    /** The accepted events, and the reason for each interaction item that was dropped. */
+    public record Parsed(List<Beacon> beacons, List<String> dropped) { }
 
     private BeaconParser() { }
 
@@ -50,7 +78,7 @@ public final class BeaconParser {
      * @param body     the raw request body
      * @param siteHost the request's host (no port), used to drop the site's own referrers
      */
-    public static List<Beacon> parse(String body, String siteHost) throws BadBeaconException {
+    public static Parsed parse(String body, String siteHost) throws BadBeaconException {
         JsonNode root;
         try {
             root = MAPPER.readTree(body);
@@ -65,12 +93,67 @@ public final class BeaconParser {
         if (items.size() > MAX_EVENTS_PER_REQUEST) throw new BadBeaconException("too_many_events");
 
         List<Beacon> out = new ArrayList<>();
-        for (JsonNode item : items) out.add(parseOne(item, siteHost));
-        return out;
+        List<String> dropped = new ArrayList<>();
+        for (JsonNode item : items) {
+            if (!item.isObject()) throw new BadBeaconException("not_an_object");
+            if (TelemetryEvent.INTERACTION.equals(text(item, "type"))) parseInteractions(item, out, dropped);
+            else out.add(parseOne(item, siteHost));
+            if (out.size() + dropped.size() > MAX_EVENTS_PER_REQUEST) throw new BadBeaconException("too_many_events");
+        }
+        return new Parsed(out, dropped);
+    }
+
+    /** One web.interaction message: a shared path and a batch of items. */
+    private static void parseInteractions(JsonNode n, List<Beacon> out, List<String> dropped) throws BadBeaconException {
+        String path = Routes.normalize(text(n, "path"));
+        JsonNode items = n.get("items");
+        if (items == null || !items.isArray() || items.isEmpty()) throw new BadBeaconException("empty");
+        for (JsonNode item : items) {
+            String reason = interactionProblem(item);
+            if (reason != null) {
+                dropped.add(reason);
+                continue;
+            }
+            String kind = text(item, "kind");
+            String id = text(item, "id");
+            if (id != null && id.isEmpty()) id = null;
+            List<String> parents = new ArrayList<>();
+            JsonNode p = item.get("parents");
+            if (p != null) p.forEach(x -> parents.add(x.asText()));
+            Long ms = null;
+            JsonNode msNode = item.get("ms");
+            if ("impression".equals(kind) && msNode != null && msNode.isNumber()) {
+                ms = Math.max(0, Math.min(MAX_VISIBLE_MS, msNode.asLong()));
+            }
+            out.add(Beacon.interaction(path, kind, text(item, "name"), id,
+                parents.isEmpty() ? null : String.join(" > ", parents), ms));
+        }
+    }
+
+    /** Why an interaction item must be dropped, or null if it is valid. */
+    private static String interactionProblem(JsonNode item) {
+        if (!item.isObject()) return "not_an_object";
+        String kind = text(item, "kind");
+        if (!"impression".equals(kind) && !"click".equals(kind)) return "bad_kind";
+        String name = text(item, "name");
+        if (name == null || !ELEMENT_NAME.matcher(name).matches()) return "bad_name";
+        JsonNode id = item.get("id");
+        if (id != null && !id.isNull()) {
+            if (!id.isTextual() || id.asText().length() > MAX_ITEM_ID || id.asText().chars().anyMatch(Character::isISOControl)) {
+                return "bad_id";
+            }
+        }
+        JsonNode parents = item.get("parents");
+        if (parents != null && !parents.isNull()) {
+            if (!parents.isArray() || parents.size() > MAX_PARENTS) return "bad_parents";
+            for (JsonNode parent : parents) {
+                if (!parent.isTextual() || !ELEMENT_NAME.matcher(parent.asText()).matches()) return "bad_parents";
+            }
+        }
+        return null;
     }
 
     private static Beacon parseOne(JsonNode n, String siteHost) throws BadBeaconException {
-        if (!n.isObject()) throw new BadBeaconException("not_an_object");
         String type = text(n, "type");
         String path = Routes.normalize(text(n, "path"));
         if (TelemetryEvent.PAGEVIEW.equals(type)) {
@@ -88,12 +171,12 @@ public final class BeaconParser {
             }
             JsonNode sw = n.get("sw");
             String bucket = sw != null && sw.isNumber() ? screenBucket(sw.asInt()) : null;
-            return new Beacon(type, path, referrer, domain, utm, bucket, null, null);
+            return Beacon.pageview(path, referrer, domain, utm, bucket);
         }
         if (TelemetryEvent.CUSTOM_EVENT.equals(type)) {
             String name = text(n, "name");
             if (name == null || !EVENT_NAME.matcher(name).matches()) throw new BadBeaconException("bad_name");
-            return new Beacon(type, path, null, null, null, null, name, props(n.get("props")));
+            return Beacon.customEvent(path, name, props(n.get("props")));
         }
         throw new BadBeaconException("unknown_type");
     }

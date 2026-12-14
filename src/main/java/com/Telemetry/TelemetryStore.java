@@ -52,6 +52,16 @@ public class TelemetryStore {
         """,
         "CREATE INDEX IF NOT EXISTS custom_events_ts ON custom_events(ts)",
         """
+        CREATE TABLE IF NOT EXISTS interactions (
+            id TEXT PRIMARY KEY, ts INTEGER NOT NULL, v INTEGER NOT NULL,
+            kind TEXT NOT NULL, name TEXT NOT NULL, item_id TEXT, parents TEXT, path TEXT NOT NULL, visible_ms INTEGER,
+            country TEXT, region TEXT, city TEXT, continent TEXT, timezone TEXT,
+            browser TEXT, os TEXT, device_class TEXT,
+            ip_hash TEXT, net_hash TEXT, visitor_hash TEXT, ip_source TEXT,
+            is_bot INTEGER NOT NULL DEFAULT 0, is_owner INTEGER NOT NULL DEFAULT 0)
+        """,
+        "CREATE INDEX IF NOT EXISTS interactions_ts ON interactions(ts)",
+        """
         CREATE TABLE IF NOT EXISTS security_events (
             id TEXT PRIMARY KEY, ts INTEGER NOT NULL, v INTEGER NOT NULL,
             kind TEXT NOT NULL, path TEXT, user_agent TEXT, ip_hash TEXT, net_hash TEXT, detail TEXT)
@@ -70,6 +80,13 @@ public class TelemetryStore {
             day TEXT PRIMARY KEY, views INTEGER NOT NULL, visitors INTEGER NOT NULL,
             sessions INTEGER NOT NULL, bounces INTEGER NOT NULL, bounce_rate REAL NOT NULL,
             bot_views INTEGER NOT NULL)
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS rollup_daily_elements (
+            day TEXT NOT NULL, path TEXT NOT NULL, name TEXT NOT NULL, item_id TEXT NOT NULL,
+            impressions INTEGER NOT NULL, clicks INTEGER NOT NULL,
+            viewers INTEGER NOT NULL, clickers INTEGER NOT NULL, median_visible_ms REAL,
+            PRIMARY KEY (day, path, name, item_id))
         """,
         // Bookkeeping, e.g. the last hour the rollup job finished.
         "CREATE TABLE IF NOT EXISTS telemetry_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",

@@ -48,10 +48,12 @@ export const ProjectsPage = () => {
                     </div>
                 </div>
                 {/* TODO: Handle case where projects are empty and/or categories are empty. */}
-                <div className="flex flex-wrap justify-center gap-2 mb-8">
+                <div data-log="projects-filters" className="flex flex-wrap justify-center gap-2 mb-8">
                     {categories.map(cat => (
                         <button
                             key={cat}
+                            data-log="project-filter-button"
+                            data-log-id={cat.slice(0, 32)}
                             onClick={() => setFilter(cat)}
                             className={`py-2 px-6 rounded-full font-medium transition-colors duration-200 ${filter === cat
                                 ? 'bg-teal-500 text-white shadow-lg'
@@ -62,11 +64,13 @@ export const ProjectsPage = () => {
                         </button>
                     ))}
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div data-log="projects-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {filteredProjects.map(project => (
-                        <div key={project.project_id} className="relative">
+                        <div key={project.project_id} className="relative" data-log="project-card" data-log-id={String(project.project_id)}>
                             <Link
                                 to={`/projects/${project.project_id}`}
+                                data-log="project-open-button"
+                                data-log-id={String(project.project_id)}
                                 state={{ category: filter !== 'All' ? filter : undefined }}
                                 className="block bg-gray-800 p-6 rounded-xl shadow-xl hover:shadow-2xl hover:scale-105 transition-all duration-300 cursor-pointer border border-gray-700"
                             >

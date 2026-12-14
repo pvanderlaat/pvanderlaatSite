@@ -10,9 +10,10 @@ public record TelemetryEvent(String id, long ts, String type, int v, Map<String,
 
     public static final String PAGEVIEW = "web.pageview";
     public static final String CUSTOM_EVENT = "web.event";
+    public static final String INTERACTION = "web.interaction";
     public static final String SECURITY = "security";
 
-    /** Payload schema version for every event type written in phase 2. */
+    /** Payload schema version for every event type written so far. */
     public static final int VERSION = 1;
 
     public static TelemetryEvent of(String type, long ts, Map<String, Object> payload) {

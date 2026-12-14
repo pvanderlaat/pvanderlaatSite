@@ -244,4 +244,73 @@ class TelemetryApiTest {
         mvc.perform(get("/stats").accept("text/html")).andExpect(status().isOk());
         mvc.perform(get("/admin/telemetry").accept("text/html")).andExpect(status().isOk());
     }
+
+    // ---- phase 3: element impressions and clicks ----
+
+    @Test
+    void acceptsAnInteractionBatchThroughTheSameEndpoint() throws Exception {
+        String id = "t" + ThreadLocalRandom.current().nextInt(1_000_000);
+        String body = "{\"type\":\"web.interaction\",\"path\":\"/projects\",\"items\":["
+            + "{\"kind\":\"impression\",\"name\":\"project-card\",\"id\":\"" + id + "\",\"parents\":[\"projects-grid\"],\"ms\":1800},"
+            + "{\"kind\":\"click\",\"name\":\"project-open-button\",\"id\":\"" + id + "\",\"parents\":[\"projects-grid\",\"project-card\"]}]}";
+        mvc.perform(beacon(body, randomIp())).andExpect(status().isNoContent());
+        assertEquals(List.of(
+            "click|project-open-button|projects-grid > project-card|/projects|null|NL|Amsterdam|16",
+            "impression|project-card|projects-grid|/projects|1800|NL|Amsterdam|16"),
+            query("SELECT kind, name, parents, path, visible_ms, country, city, length(visitor_hash) FROM interactions"
+                + " WHERE item_id = ? ORDER BY kind", id));
+    }
+
+    @Test
+    void dropsBadInteractionItemsAsBadBeaconAndKeepsTheRest() throws Exception {
+        String id = "t" + ThreadLocalRandom.current().nextInt(1_000_000);
+        String body = "{\"type\":\"web.interaction\",\"path\":\"/\",\"items\":["
+            + "{\"kind\":\"click\",\"name\":\"Not Valid\",\"id\":\"" + id + "\"},"
+            + "{\"kind\":\"click\",\"name\":\"home-resume-button\",\"id\":\"" + id + "\"}]}";
+        long since = System.currentTimeMillis() - 1;
+        mvc.perform(beacon(body, randomIp())).andExpect(status().isNoContent());
+        assertEquals(List.of("home-resume-button"), query("SELECT name FROM interactions WHERE item_id = ?", id));
+        List<String> details = query("SELECT detail FROM security_events WHERE kind = 'bad_beacon' AND ts >= CAST(? AS INTEGER)", Long.toString(since));
+        assertTrue(details.contains("dropped 1: bad_name"), details.toString());
+    }
+
+    @Test
+    void interactionItemsCountAgainstThe300EventLimit() throws Exception {
+        String ip = "203.0.113." + ThreadLocalRandom.current().nextInt(1, 255);
+        StringBuilder items = new StringBuilder();
+        for (int i = 0; i < 25; i++) items.append(i > 0 ? "," : "").append("{\"kind\":\"click\",\"name\":\"a\"}");
+        String body = "{\"type\":\"web.interaction\",\"path\":\"/\",\"items\":[" + items + "]}";
+        int limited = 0;
+        for (int i = 0; i < 13; i++) { // 13 x 25 = 325 events
+            if (mvc.perform(beacon(body, ip)).andReturn().getResponse().getStatus() == 429) limited++;
+        }
+        assertTrue(limited >= 1, "the 13th batch of 25 should pass 300 events in a minute");
+    }
+
+    @Test
+    void adminElementsNeedsAValidToken() throws Exception {
+        mvc.perform(get("/api/admin/telemetry/elements")).andExpect(status().isUnauthorized());
+        String token = Auth.createNewBearerToken();
+        mvc.perform(get("/api/admin/telemetry/elements?path=/projects&name=project-card&id=9").header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.elements").isArray())
+            .andExpect(jsonPath("$.items").isArray())
+            .andExpect(jsonPath("$.days.length()").value(30))
+            .andExpect(jsonPath("$.sections").isArray());
+        mvc.perform(get("/api/admin/telemetry/elements?to=bad").header("Authorization", "Bearer " + token))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void adminElementsShowsAClickWithinSeconds() throws Exception {
+        String id = "t" + ThreadLocalRandom.current().nextInt(1_000_000);
+        mvc.perform(beacon("{\"type\":\"web.interaction\",\"path\":\"/projects\",\"items\":[{\"kind\":\"click\","
+            + "\"name\":\"project-open-button\",\"id\":\"" + id + "\",\"parents\":[\"projects-grid\",\"project-card\"]}]}", randomIp()))
+            .andExpect(status().isNoContent());
+        query("SELECT id FROM interactions WHERE item_id = ?", id); // wait for the writer
+        String token = Auth.createNewBearerToken();
+        mvc.perform(get("/api/admin/telemetry/elements?path=/projects&name=project-open-button").header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items[?(@.itemId == '" + id + "')].clicks").value(1));
+    }
 }

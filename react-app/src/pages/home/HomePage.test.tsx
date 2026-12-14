@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { HomePage } from './HomePage';
 import GlobalData from '../../globalData/GlobalData';
+import { dataLogTags } from '../../telemetry/testTags';
 
 jest.mock('../../globalData/GlobalData', () => ({
     __esModule: true,
@@ -77,5 +78,10 @@ describe('HomePage', () => {
         mockedGlobalData.getFromGlobalData.mockReturnValue(null);
         renderPage();
         expect(document.querySelector('.animate-spin')).toBeInTheDocument();
+    });
+
+    test('tags the hero and its two buttons', () => {
+        renderPage();
+        expect(dataLogTags()).toEqual(['home-hero', 'home-resume-button', 'home-projects-button']);
     });
 });

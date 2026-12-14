@@ -44,6 +44,11 @@ public class TelemetryService {
             "country", "region", "city", "continent", "timezone",
             "browser", "os", "device_class",
             "ip_hash", "net_hash", "visitor_hash", "ip_source", "is_bot", "is_owner")),
+        TelemetryEvent.INTERACTION, new Table("interactions", List.of(
+            "kind", "name", "item_id", "parents", "path", "visible_ms",
+            "country", "region", "city", "continent", "timezone",
+            "browser", "os", "device_class",
+            "ip_hash", "net_hash", "visitor_hash", "ip_source", "is_bot", "is_owner")),
         TelemetryEvent.SECURITY, new Table("security_events", List.of(
             "kind", "path", "user_agent", "ip_hash", "net_hash", "detail")));
 

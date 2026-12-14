@@ -20,6 +20,9 @@ Telemetry (phase 2: visitor analytics)
   TELEMETRY_DIR env var). The folder is created if missing; if it can't be opened, telemetry is disabled and the site still works.
 - Without Cloudflare in front (local dev), events have no geo fields and ip_source=peer.
 - Public stats: /stats (GET /api/stats/summary). Admin: /admin/telemetry (log in at /auth first; the token lasts 5 minutes).
+- Element tracking (phase 3): add data-log="name" (and data-log-id="item") to any element to record its impressions
+  (>= 50% on screen for >= 1 s, once per page view) and clicks. Names must match ^[a-z0-9-]{1,48}$, ids <= 32 characters.
+  Top-level tagged elements (no tagged ancestor) are treated as page sections for the scroll-depth view.
 - All rollup hours and days are UTC. Rollups run at 5 past each hour; raw rows are pruned nightly at 03:30 UTC after 90 days.
 
 Frontend commands (run from react-app/)

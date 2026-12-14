@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const E2E_DB_PATH = '/tmp/e2e-test.db';
-const E2E_TELEMETRY_DIR = '/tmp/e2e-telemetry';
+export const E2E_TELEMETRY_DIR = '/tmp/e2e-telemetry';
 
 export default defineConfig({
     testDir: './tests',

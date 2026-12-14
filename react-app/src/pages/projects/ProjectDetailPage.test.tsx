@@ -4,6 +4,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ProjectDetailPage, buildBackTo } from './ProjectDetailPage';
 import GlobalData from '../../globalData/GlobalData';
 import { makeGetRequest } from '../../callApi/Fetch';
+import { dataLogTags } from '../../telemetry/testTags';
 
 jest.mock('../../globalData/GlobalData', () => ({
     __esModule: true,
@@ -167,5 +168,11 @@ describe('buildBackTo', () => {
 
     test('URL-encodes the category value', () => {
         expect(buildBackTo({ category: 'Mobile Apps' })).toBe('/projects?category=Mobile%20Apps');
+    });
+
+    test('tags the back button and the page sections with the project id', () => {
+        mockedGlobalData.getFromGlobalData.mockReturnValue(mockProjectsData);
+        renderWithRoute('1');
+        expect(dataLogTags()).toEqual(['project-back-button#1', 'project-description#1', 'project-technologies#1']);
     });
 });
