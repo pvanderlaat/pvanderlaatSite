@@ -46,4 +46,24 @@ final class TestEvents {
         p.put("properties", "{\"format\":\"pdf\"}");
         return TelemetryEvent.of(TelemetryEvent.CUSTOM_EVENT, ms(iso), p);
     }
+
+    static TelemetryEvent interaction(String iso, String path, String kind, String name, String itemId,
+                                      String parents, Long visibleMs, String visitor) {
+        Map<String, Object> p = pageview(path, visitor);
+        p.remove("city");
+        p.put("kind", kind);
+        p.put("name", name);
+        p.put("item_id", itemId);
+        p.put("parents", parents);
+        p.put("visible_ms", visibleMs);
+        return TelemetryEvent.of(TelemetryEvent.INTERACTION, ms(iso), p);
+    }
+
+    static TelemetryEvent impression(String iso, String path, String name, String itemId, String parents, long visibleMs, String visitor) {
+        return interaction(iso, path, "impression", name, itemId, parents, visibleMs, visitor);
+    }
+
+    static TelemetryEvent click(String iso, String path, String name, String itemId, String parents, String visitor) {
+        return interaction(iso, path, "click", name, itemId, parents, null, visitor);
+    }
 }

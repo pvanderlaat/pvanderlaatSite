@@ -40,6 +40,8 @@ if [ -n "$legacy_ids" ]; then
     docker rm -f $legacy_ids
 fi
 
+# Stop gracefully first: SIGTERM lets the app flush its telemetry queue (rm -f alone sends SIGKILL).
+docker stop -t 15 "$CONTAINER" || true
 docker rm -f "$CONTAINER" || true
 
 # Frees port 8080 if any other container holds it.

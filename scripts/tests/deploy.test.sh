@@ -59,6 +59,10 @@ check "creates the telemetry folder" [ -d "$CASE/parent/telemetry" ]
 check "builds with the git SHA build arg, tagged only latest" \
     logged "docker build --build-arg GIT_SHA=abc123 -t pvandy-site:latest ."
 check "does not tag the image with the SHA" not_logged "pvandy-site:abc123"
+check "stops pvandy-site gracefully with a 15 s timeout" logged "docker stop -t 15 pvandy-site"
+check "stops pvandy-site before removing it" before "docker stop -t 15 pvandy-site" "docker rm -f pvandy-site"
+check "builds before stopping the running container" before "docker build" "docker stop -t 15 pvandy-site"
+check "never stops any other container" [ "$(grep -c '^docker stop ' "$DOCKER_LOG")" -eq 1 ]
 check "removes only the pvandy-site container" logged "docker rm -f pvandy-site"
 check "never removes every container" not_logged "ps -aq)"
 check "never runs system prune" not_logged "system prune"

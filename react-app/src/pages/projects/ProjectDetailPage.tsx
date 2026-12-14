@@ -129,6 +129,8 @@ export const ProjectDetailPage = () => {
         <div className="max-w-7xl mx-auto p-6 md:p-8 lg:p-10 bg-gray-800 rounded-xl shadow-2xl mt-24 mb-10">
             <Link
                 to={backTo}
+                data-log="project-back-button"
+                data-log-id={String(project.project_id)}
                 className="bg-gray-700 text-white font-bold py-2 w-fit px-6 rounded-full hover:bg-gray-600 transition-colors duration-200 flex items-center mb-6"
             >
                 <ChevronLeft size={18} className="mr-2" /> Back to Projects
@@ -165,6 +167,7 @@ export const ProjectDetailPage = () => {
                     </div>
                 </div>
             )}
+            <div data-log="project-description" data-log-id={String(project.project_id)}>
             <BaseFieldWrapper
                 html={<h2 className="text-4xl font-bold text-white mb-2">{project.title}</h2>}
                 tableKey={projectsKey}
@@ -200,7 +203,8 @@ export const ProjectDetailPage = () => {
                 fieldText={project.long_description}
                 richText={true}
             />
-            <div className="mt-8">
+            </div>
+            <div className="mt-8" data-log="project-technologies" data-log-id={String(project.project_id)}>
                 <div className="flex flex-row space-x-4">
                     <h3 className="text-2xl font-semibold text-teal-400 mb-4">Technologies Used</h3>
                     <AddButton

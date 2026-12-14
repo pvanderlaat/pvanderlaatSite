@@ -67,9 +67,9 @@ public class IngestController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
-        List<BeaconParser.Beacon> beacons;
+        BeaconParser.Parsed parsed;
         try {
-            beacons = BeaconParser.parse(body, request.getServerName());
+            parsed = BeaconParser.parse(body, request.getServerName());
         } catch (BeaconParser.BadBeaconException e) {
             RateLimiter.Decision d = rateLimiter.check(ipHash, 0);
             if (!d.allowed()) return rateLimited(d, now, userAgent, ipHash, netHash);
@@ -77,8 +77,14 @@ public class IngestController {
             return ResponseEntity.badRequest().build();
         }
 
-        RateLimiter.Decision decision = rateLimiter.check(ipHash, beacons.size());
+        List<BeaconParser.Beacon> beacons = parsed.beacons();
+        RateLimiter.Decision decision = rateLimiter.check(ipHash, beacons.size() + parsed.dropped().size());
         if (!decision.allowed()) return rateLimited(decision, now, userAgent, ipHash, netHash);
+        if (!parsed.dropped().isEmpty()) {
+            // Bad interaction items are dropped one by one; the rest of the batch is kept.
+            security(now, "bad_beacon", userAgent, ipHash, netHash,
+                "dropped " + parsed.dropped().size() + ": " + String.join(",", new java.util.TreeSet<>(parsed.dropped())));
+        }
 
         UserAgentInfo ua = UserAgentInfo.parse(userAgent);
         boolean bot = UserAgentInfo.isBot(ua, request.getHeader("Accept-Language"));
@@ -103,6 +109,12 @@ public class IngestController {
                 p.put("referrer_domain", b.referrerDomain());
                 p.put("utm_source", b.utmSource());
                 p.put("screen_bucket", b.screenBucket());
+            } else if (TelemetryEvent.INTERACTION.equals(b.type())) {
+                p.put("kind", b.kind());
+                p.put("name", b.name());
+                p.put("item_id", b.itemId());
+                p.put("parents", b.parents());
+                p.put("visible_ms", b.visibleMs());
             } else {
                 p.put("name", b.name());
                 p.put("properties", b.propertiesJson());

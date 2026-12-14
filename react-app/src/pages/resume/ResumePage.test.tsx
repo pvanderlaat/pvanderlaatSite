@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ResumePage } from './ResumePage';
 import GlobalData from '../../globalData/GlobalData';
+import { dataLogTags } from '../../telemetry/testTags';
 
 jest.mock('../../globalData/GlobalData', () => ({
     __esModule: true,
@@ -103,5 +104,15 @@ describe('ResumePage', () => {
         mockedGlobalData.getFromGlobalData.mockReturnValue(null);
         renderPage();
         expect(document.querySelector('.animate-spin')).toBeInTheDocument();
+    });
+
+    test('tags the resume sections, experience items and the download button', () => {
+        renderPage();
+        const tags = dataLogTags();
+        expect(tags).toEqual(expect.arrayContaining([
+            'resume-header', 'resume-download-button', 'resume-summary', 'resume-experience',
+            'resume-education', 'resume-skills',
+        ]));
+        expect(tags.filter(t => t.startsWith('resume-experience-item#'))).toHaveLength(mockResumeData.experience.length);
     });
 });

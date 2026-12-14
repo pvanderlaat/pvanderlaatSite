@@ -14,8 +14,10 @@ async function recordBeacons(page: Page) {
     });
 }
 
+/** Page view beacons only; interaction batches (phase 3) share the endpoint. */
 const beaconBodies = (page: Page) =>
-    page.evaluate(() => (window as unknown as { __beacons: string[] }).__beacons.map(b => JSON.parse(b)));
+    page.evaluate(() => (window as unknown as { __beacons: string[] }).__beacons.map(b => JSON.parse(b))
+        .filter((b: { type: string }) => b.type === 'web.pageview'));
 
 // Telemetry phase 2, run in dev mode: no Cloudflare headers, telemetry.db in /tmp/e2e-telemetry.
 test.describe('Telemetry', () => {

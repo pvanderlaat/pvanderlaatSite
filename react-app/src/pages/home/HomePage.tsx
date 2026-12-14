@@ -56,7 +56,7 @@ export const HomePage = () => {
 
     if (resumeData) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-screen text-center p-4">
+            <div data-log="home-hero" className="flex flex-col items-center justify-center min-h-screen text-center p-4">
                 <div className="w-48 h-48 md:w-64 md:h-64 bg-gray-700 rounded-full mb-6 overflow-hidden border-4 border-teal-500 shadow-xl">
                     <CachedImage src={headshotImage} alt="Profile" className="w-full h-full object-cover" />
                 </div>
@@ -79,10 +79,10 @@ export const HomePage = () => {
                     richText={true}
                 />
                 <div className="mt-8 flex items-center justify-center gap-4">
-                    <Link to="/resume" className="bg-teal-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105">
+                    <Link to="/resume" data-log="home-resume-button" className="bg-teal-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105">
                         Resume
                     </Link>
-                    <Link to="/projects" className="bg-teal-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105">
+                    <Link to="/projects" data-log="home-projects-button" className="bg-teal-500 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-teal-600 transition-colors duration-200 transform hover:scale-105">
                         My Work
                     </Link>
                 </div>
