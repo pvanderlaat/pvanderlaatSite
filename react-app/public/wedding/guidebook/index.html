@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The guidebook</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  :root { --blue: #8aa3bd; --deep: #2c4361; --page: #fdfdfb; --ink: #25303f; }
+  body { background: var(--blue); color: var(--ink); font: 1.1rem/1.7 'Libre Caslon Text', Georgia, serif; padding: 1rem; min-height: 100vh; }
+  .back { color: var(--ink); font-size: .95rem; }
+  .book { max-width: 46rem; margin: 1.5rem auto 3rem; background: var(--page); border: 1px solid var(--deep); outline: 4px double var(--page); outline-offset: .5rem; padding: clamp(1.25rem, 5vw, 3.5rem); }
+  header { text-align: center; }
+  h1 { font: 400 clamp(2.2rem, 7vw, 3.6rem)/1.2 'Libre Caslon Display', Georgia, serif; color: var(--deep); margin: .5rem 0; }
+  header p { margin: 0; }
+  .contents { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem .5rem; margin: 2rem 0; padding: .75rem 0; border-block: 3px double var(--blue); }
+  .contents button { font: inherit; font-size: 1rem; background: none; border: 0; padding: .3rem .7rem; color: var(--deep); cursor: pointer; }
+  .contents button[aria-current="true"] { background: var(--deep); color: var(--page); }
+  h2 { font: 400 2.2rem/1.2 'Libre Caslon Display', Georgia, serif; text-align: center; color: var(--deep); margin: 0 0 1.5rem; }
+  .entry { padding: 1.25rem 0; border-top: 1px solid var(--blue); }
+  .entry h3 { font: 700 1.15rem/1.4 'Libre Caslon Text', serif; margin: 0; color: var(--deep); }
+  .entry p { margin: .25rem 0; }
+  .entry .meta { font-style: italic; }
+  .turn { display: flex; justify-content: flex-end; margin-top: 1.5rem; }
+  .turn button { font: italic 1.05rem 'Libre Caslon Text', serif; background: none; border: 1px solid var(--deep); color: var(--deep); padding: .5rem 1.25rem; cursor: pointer; }
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">All designs</a>
+<div class="book">
+<header><p><em>A guest's guide to the wedding of</em></p><h1><span data-w="one">Phillip</span> &amp; <span data-w="two">Alex</span></h1><p><span data-w="date">Date to be announced</span></p><p><span data-w="venue">Adare Manor</span>, <span data-w="town">Adare, County Limerick, Ireland</span></p></header>
+<nav class="contents" aria-label="Chapters"><button type="button" data-ch="manor">The venue</button><button type="button" data-ch="travel">Getting there</button><button type="button" data-ch="stay">Where to stay</button><button type="button" data-ch="adare">In Adare</button><button type="button" data-ch="limerick">Limerick</button><button type="button" data-ch="beyond">Further afield</button><button type="button" data-ch="know">Good to know</button></nav>
+<main>
+<section id="manor"><h2>The venue</h2><div data-guide="manor"></div></section>
+<section id="travel"><h2>Getting there</h2><div data-guide="travel"></div></section>
+<section id="stay"><h2>Where to stay</h2><div data-guide="stay"></div></section>
+<section id="adare"><h2>In Adare</h2><div data-guide="adare"></div></section>
+<section id="limerick"><h2>Limerick</h2><div data-guide="limerick"></div></section>
+<section id="beyond"><h2>Further afield</h2><div data-guide="beyond"></div></section>
+<section id="know"><h2>Good to know</h2><div data-guide="know"></div></section>
+</main>
+<div class="turn"><button type="button" id="next">Next chapter</button></div>
+</div>
+<script src="../content.js"></script>
+<script>
+  var tabs = Array.from(document.querySelectorAll('[data-ch]'));
+  var chapters = document.querySelectorAll('main section');
+  var at = 0;
+  function open(i) {
+    at = i;
+    chapters.forEach(function (s, n) { s.hidden = n !== i; });
+    tabs.forEach(function (t, n) { t.setAttribute('aria-current', String(n === i)); });
+  }
+  tabs.forEach(function (t, i) { t.addEventListener('click', function () { open(i); }); });
+  document.getElementById('next').addEventListener('click', function () {
+    open((at + 1) % tabs.length);
+    document.querySelector('.contents').scrollIntoView();
+  });
+  open(0);
+</script>
+</body>
+</html>

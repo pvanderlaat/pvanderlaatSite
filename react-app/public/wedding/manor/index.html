@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The Manor</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  :root { --ivy: #22362b; --stone: #d9d6cc; --paper: #f7f6f1; --ink: #232620; --brass: #8c7440; }
+  body { background: var(--stone); color: var(--ink); font: 1.2rem/1.65 'Cormorant Garamond', Georgia, serif; font-weight: 500; }
+  header { background: var(--ivy); color: var(--paper); text-align: center; padding: 1rem 1rem 0; }
+  .back { font-size: 1rem; }
+  h1 { font: 400 clamp(2.8rem, 8vw, 5.5rem)/1.1 'Cormorant Garamond', serif; margin: 2rem 0 .5rem; }
+  header p { margin: 0; font-style: italic; font-size: 1.4rem; }
+  .skyline { display: block; width: 100%; height: clamp(8rem, 24vw, 17rem); margin-top: 1.5rem; }
+  nav { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--brass); display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.75rem; padding: .6rem 1rem; }
+  nav a { text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  section { max-width: 66rem; margin: 0 auto; padding: 3.5rem 1.25rem 0; scroll-margin-top: 4rem; }
+  h2 { font: italic 400 2.6rem/1.2 'Cormorant Garamond', serif; text-align: center; color: var(--ivy); margin: 0 0 2rem; }
+  .arches { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
+  .entry { width: 19rem; max-width: 100%; background: var(--paper); text-align: center; padding: 4.5rem 1.5rem 1.75rem; border-radius: 50% 50% 0 0 / 7rem 7rem 0 0; border: 1px solid var(--brass); outline: 1px solid var(--brass); outline-offset: -.5rem; }
+  .entry h3 { font: 600 1.45rem/1.25 'Cormorant Garamond', serif; margin: 0 0 .25rem; }
+  .entry p { margin: 0 0 .5rem; }
+  .entry .meta { font-style: italic; color: var(--brass); }
+  footer { background: var(--ivy); color: var(--paper); text-align: center; margin-top: 4rem; padding: 2.5rem 1rem; font-style: italic; }
+</style>
+</head>
+<body>
+<header><a class="back" href="../index.html">All designs</a><h1><span data-w="one">Phillip</span> &amp; <span data-w="two">Alex</span></h1><p><span data-w="date">Date to be announced</span></p><p><span data-w="venue">Adare Manor</span>, <span data-w="town">Adare, County Limerick, Ireland</span></p><svg class="skyline" viewBox="0 0 960 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="#d9d6cc"><path d="M60 260V180l15-22 15 22h100l15-22 15 22v80ZM230 260V150h15v-20l8-18 8 18v20h25l30-40 30 40h25v-20l8-18 8 18v20h5v110ZM390 260V80h12V50l12-30 12 30v30h20l34-52 34 52h20V50l12-30 12 30v30h12v180ZM570 260V150h25v-20l8-18 8 18v20h25l30-40 30 40h25v-20l8-18 8 18v130ZM745 260V180l15-22 15 22h100l15-22 15 22v80Z"/></g><path fill="#22362b" d="M250 190v-22q7-14 14 0v22ZM250 235v-22q7-14 14 0v22ZM285 190v-22q7-14 14 0v22ZM285 235v-22q7-14 14 0v22ZM320 190v-22q7-14 14 0v22ZM320 235v-22q7-14 14 0v22ZM620 190v-22q7-14 14 0v22ZM620 235v-22q7-14 14 0v22ZM655 190v-22q7-14 14 0v22ZM655 235v-22q7-14 14 0v22ZM690 190v-22q7-14 14 0v22ZM690 235v-22q7-14 14 0v22ZM90 225v-22q7-14 14 0v22ZM125 225v-22q7-14 14 0v22ZM160 225v-22q7-14 14 0v22ZM790 225v-22q7-14 14 0v22ZM825 225v-22q7-14 14 0v22ZM860 225v-22q7-14 14 0v22ZM452 260v-55q28-50 56 0v55ZM460 150v-40q20-36 40 0v40Z"/></svg></header>
+<nav aria-label="Sections"><a href="#manor">The venue</a><a href="#travel">Getting there</a><a href="#stay">Where to stay</a><a href="#adare">In Adare</a><a href="#limerick">Limerick</a><a href="#beyond">Further afield</a><a href="#know">Good to know</a></nav>
+<main>
+<section id="manor"><h2>The venue</h2><div class="arches" data-guide="manor"></div></section>
+<section id="travel"><h2>Getting there</h2><div class="arches" data-guide="travel"></div></section>
+<section id="stay"><h2>Where to stay</h2><div class="arches" data-guide="stay"></div></section>
+<section id="adare"><h2>In Adare</h2><div class="arches" data-guide="adare"></div></section>
+<section id="limerick"><h2>Limerick</h2><div class="arches" data-guide="limerick"></div></section>
+<section id="beyond"><h2>Further afield</h2><div class="arches" data-guide="beyond"></div></section>
+<section id="know"><h2>Good to know</h2><div class="arches" data-guide="know"></div></section>
+</main>
+<footer>We look forward to celebrating with you in Ireland.</footer>
+<script src="../content.js"></script>
+</body>
+</html>

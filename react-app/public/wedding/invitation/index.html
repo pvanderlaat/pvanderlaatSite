@@ -46,19 +46,20 @@
   h2 { font: 400 2.6rem/1.2 'Pinyon Script', cursive; margin: 0 0 1.25rem; color: var(--wine); }
   h3 { font: 500 1.25rem/1.4 'EB Garamond', serif; margin: 1.5rem 0 0; }
   p { margin: .25rem 0; }
-  label { display: block; text-align: left; margin-top: 1rem; }
-  input, select { width: 100%; font: inherit; padding: .4rem 0; border: 0; border-bottom: 1px solid var(--ink); background: transparent; border-radius: 0; }
-  button.send { margin-top: 1.75rem; font: inherit; padding: .6rem 2.25rem; background: var(--wine); color: var(--card); border: 0; cursor: pointer; }
+  .card .entry { margin-top: 1.5rem; }
+  .card .entry h3 { margin: 0; }
+  .card .entry p { margin: .25rem 0; }
+  .card .meta { font-style: italic; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 </style>
 </head>
 <body>
-<a class="back" href="../index.html">All three designs (sample details)</a>
+<a class="back" href="../index.html">All designs</a>
 
 <header class="stage">
   <button class="envelope" type="button" aria-label="Open the invitation" aria-expanded="false">
     <span class="back-panel"></span>
-    <span class="letter"><b><span data-w="one">Phillip</span> &amp; <span data-w="two">Alex</span></b><span data-w="shortDate">October 16, 2027</span></span>
+    <span class="letter"><b><span data-w="one">Phillip</span> &amp; <span data-w="two">Alex</span></b><span data-w="venue">Adare Manor</span></span>
     <span class="pocket"></span>
     <span class="flap"></span>
     <span class="seal" data-w="initials">P&amp;A</span>
@@ -70,43 +71,22 @@
   <section class="card">
     <p>Together with their families</p>
     <h1><span data-w="one">Phillip</span> <small>and</small> <span data-w="two">Alex</span></h1>
-    <p>request the pleasure of your company at their wedding</p>
-    <h3 data-w="date">Saturday, October 16, 2027</h3>
-    <p>at four o'clock in the afternoon</p>
-    <p><span data-w="venue">Larkspur Farm</span>, <span data-w="town">Hudson Valley, New York</span></p>
-    <p><em>Dinner and dancing to follow</em></p>
+    <p>invite you to celebrate their wedding</p>
+    <h3 data-w="venue">Adare Manor</h3>
+    <p data-w="town">Adare, County Limerick, Ireland</p>
+    <p data-w="date">Date to be announced</p>
   </section>
 
-  <section class="card small">
-    <h2>The weekend</h2>
-    <h3>Friday evening</h3><p>Welcome drinks at six, in the garden</p>
-    <h3>Saturday</h3><p>Ceremony at four, then cocktails, dinner and dancing</p>
-    <h3>Sunday morning</h3><p>A farewell brunch from ten until noon</p>
-    <h3>Attire</h3><p>Black tie optional. The ceremony is on grass.</p>
-  </section>
-
-  <section class="card small">
-    <h2>Travel and stay</h2>
-    <p>The nearest train station is about twenty minutes from the farm.</p>
-    <h3>Where to stay</h3><p>Room blocks will be listed here once booked.</p>
-    <h3>Getting there</h3><p>A shuttle will run between the inns and the farm.</p>
-    <h3>Gifts</h3><p>Your company is the present. A registry link will follow.</p>
-  </section>
-
-  <section class="card small">
-    <h2>Kindly reply</h2>
-    <p>by <span data-w="rsvpBy">August 15, 2027</span></p>
-    <form data-preview>
-      <label>Your name <input name="name" autocomplete="name" required></label>
-      <label>Will you attend? <select name="attending"><option>Joyfully accepts</option><option>Regretfully declines</option></select></label>
-      <label>Dietary needs <input name="diet"></label>
-      <button class="send" type="submit">Send reply</button>
-      <p role="status"></p>
-    </form>
-  </section>
+  <section class="card small"><h2>The venue</h2><div data-guide="manor"></div></section>
+  <section class="card small"><h2>Getting there</h2><div data-guide="travel"></div></section>
+  <section class="card small"><h2>Where to stay</h2><div data-guide="stay"></div></section>
+  <section class="card small"><h2>In Adare</h2><div data-guide="adare"></div></section>
+  <section class="card small"><h2>Limerick</h2><div data-guide="limerick"></div></section>
+  <section class="card small"><h2>Further afield</h2><div data-guide="beyond"></div></section>
+  <section class="card small"><h2>Good to know</h2><div data-guide="know"></div></section>
 </main>
 
-<script src="../details.js"></script>
+<script src="../content.js"></script>
 <script>
   var envelope = document.querySelector('.envelope');
   envelope.addEventListener('click', function () {

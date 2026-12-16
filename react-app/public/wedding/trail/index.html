@@ -12,6 +12,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--meadow); color: var(--bark); font: 1.05rem/1.6 'Public Sans', system-ui, sans-serif; }
   :focus-visible { outline: 3px solid var(--river); outline-offset: 3px; }
+  .entry a { color: var(--forest); }
   h1, h2, h3 { font-family: 'Alfa Slab One', Georgia, serif; font-weight: 400; line-height: 1.15; }
   .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
   header { background: var(--forest); color: #fff; padding: 1rem 0 2.5rem; border-bottom: .6rem solid var(--sign); }
@@ -34,29 +35,30 @@
   .guide { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 2rem; }
   .guide h3 { font-size: 1.2rem; margin: 1.5rem 0 .25rem; }
   .guide p { margin: 0; }
-  form { background: var(--bark); color: #fff; border-radius: 1rem; padding: 1.5rem; margin: 1rem 0 4rem; max-width: 34rem; }
-  label { display: block; margin-bottom: 1rem; font-weight: 600; }
-  input, select { display: block; width: 100%; margin-top: .25rem; padding: .6rem; font: inherit; border: 0; border-radius: .4rem; background: #fff; color: #222; }
-  form button { font: 600 1rem 'Public Sans', sans-serif; background: var(--sign); color: var(--bark); border: 0; border-radius: .5rem; padding: .75rem 1.5rem; cursor: pointer; }
+  .entry { margin-top: 1rem; }
+  .entry h3 { font-size: 1.2rem; margin: 0; }
+  .entry p { margin: 0; }
+  .entry .meta { font-weight: 600; color: var(--forest); }
+  main { padding-bottom: 4rem; }
   @media (max-width: 46rem) { .map-area { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <a href="../index.html">All three designs (sample details)</a>
-    <h1><span data-w="one">Phillip</span> &amp; <span data-w="two">Alex</span><br>are tying the knot</h1>
-    <p><span data-w="date">Saturday, October 16, 2027</span> at <span data-w="venue">Larkspur Farm</span>, <span data-w="town">Hudson Valley, New York</span></p>
-    <p id="countdown"></p>
+    <a href="../index.html">All designs</a>
+    <h1><span data-w="one">Phillip</span> &amp; <span data-w="two">Alex</span><br>are getting married</h1>
+    <p><span data-w="venue">Adare Manor</span>, <span data-w="town">Adare, County Limerick, Ireland</span></p>
+    <p><span data-w="date">Date to be announced</span></p>
   </div>
 </header>
 
 <main class="wrap">
-  <h2>Follow the weekend</h2>
-  <p>Tap a marker to see what happens there. This is an illustration, not a real map.</p>
+  <h2>Find your way around</h2>
+  <p>Tap a marker to read about each place. This is an illustration, not a real map, and it is not to scale.</p>
   <div class="map-area">
     <div class="map">
-      <svg viewBox="0 0 600 450" role="img" aria-label="Illustrated trail through the weekend's five stops">
+      <svg viewBox="0 0 600 450" role="img" aria-label="Illustrated trail linking five places">
         <g fill="#c4d8a8"><path d="M0 0h230C200 70 90 60 0 150Z"/><path d="M600 450H330c40-90 180-60 270-170Z"/></g>
         <g fill="none" stroke="#a9bd8c" stroke-width="2"><path d="M360 40c60-30 170-10 190 50s-60 100-130 80-110-90-60-130Z"/><path d="M390 65c40-20 110-5 125 30s-40 65-85 52-75-58-40-82Z"/><path d="M420 85c20-8 55 0 60 17s-22 30-42 23-33-30-18-40Z"/></g>
         <path d="M-10 270C120 230 190 330 300 290S470 190 610 235" fill="none" stroke="#4e8fb0" stroke-width="22" stroke-linecap="round"/>
@@ -70,40 +72,30 @@
       <button class="stop" type="button" style="left:88.3%;top:15.5%" aria-pressed="false">5</button>
     </div>
     <div class="panel" aria-live="polite">
-      <h3 id="stop-title">Welcome drinks</h3>
-      <p class="when" id="stop-when">Friday, 6:00 pm, the orchard</p>
-      <p id="stop-text">Cider, snacks and the first hellos. Come as you are.</p>
-      <button class="next" type="button">Next stop</button>
+      <h3 id="stop-title">Shannon Airport</h3>
+      <p class="when" id="stop-when">Where most guests will land</p>
+      <p id="stop-text">About 30 minutes by road from Adare.</p>
+      <button class="next" type="button">Next place</button>
     </div>
   </div>
 
-  <h2>Field guide</h2>
-  <div class="guide">
-    <div><h3>What to wear</h3><p>Dressy, with shoes that can handle grass. Bring a layer for after sunset.</p></div>
-    <div><h3>Getting there</h3><p>The nearest train station is about twenty minutes away. A shuttle will run from the inns.</p></div>
-    <div><h3>Where to sleep</h3><p>Room blocks will be listed here once booked.</p></div>
-    <div><h3>Gifts</h3><p>A registry link will go here.</p></div>
-  </div>
-
-  <h2>Sign the trail register</h2>
-  <p>Please reply by <span data-w="rsvpBy">August 15, 2027</span>.</p>
-  <form data-preview>
-    <label>Your name <input name="name" autocomplete="name" required></label>
-    <label>Are you coming? <select name="attending"><option>Yes, count me in</option><option>Sorry, I can't make it</option></select></label>
-    <label>Anything we should know? <input name="notes"></label>
-    <button type="submit">Send RSVP</button>
-    <p role="status"></p>
-  </form>
+  <section><h2>The venue</h2><div class="guide" data-guide="manor"></div></section>
+  <section><h2>Getting there</h2><div class="guide" data-guide="travel"></div></section>
+  <section><h2>Where to stay</h2><div class="guide" data-guide="stay"></div></section>
+  <section><h2>In Adare</h2><div class="guide" data-guide="adare"></div></section>
+  <section><h2>Limerick</h2><div class="guide" data-guide="limerick"></div></section>
+  <section><h2>Further afield</h2><div class="guide" data-guide="beyond"></div></section>
+  <section><h2>Good to know</h2><div class="guide" data-guide="know"></div></section>
 </main>
 
-<script src="../details.js"></script>
+<script src="../content.js"></script>
 <script>
   var stops = [
-    ['Welcome drinks', 'Friday, 6:00 pm, the orchard', 'Cider, snacks and the first hellos. Come as you are.'],
-    ['The ceremony', 'Saturday, 4:00 pm, the river meadow', 'Please arrive by 3:30. The ceremony is outdoors, with a barn as the rain plan.'],
-    ['Cocktail hour', 'Saturday, 4:45 pm, the lookout', 'Drinks, lawn games and the best view on the farm.'],
-    ['Dinner and dancing', 'Saturday, 6:00 pm, the barn', 'A long-table supper, toasts, then dancing until late.'],
-    ['Farewell brunch', 'Sunday, 10:00 am, the farmhouse porch', 'Coffee, pastries and goodbyes before the drive home.']
+    ['Shannon Airport', 'Where most guests will land', 'About 30 minutes by road from Adare.'],
+    ['Limerick city', 'About 20 minutes from Adare', "King John's Castle, the Hunt Museum and the Georgian Quarter."],
+    ['Adare Manor', 'The wedding', 'A neo-Gothic house on 840 acres beside the village.'],
+    ['Cliffs of Moher', 'A day out in County Clare', 'Atlantic sea cliffs, with the limestone Burren nearby.'],
+    ['Killarney', 'Just over an hour away', 'Lakes, mountains and the start of the Ring of Kerry.']
   ];
   var markers = document.querySelectorAll('.stop');
   var current = 0;
@@ -115,13 +107,10 @@
     document.getElementById('stop-text').textContent = stops[i][2];
   }
   markers.forEach(function (m, i) {
-    m.setAttribute('aria-label', 'Stop ' + (i + 1) + ': ' + stops[i][0]);
+    m.setAttribute('aria-label', stops[i][0]);
     m.addEventListener('click', function () { show(i); });
   });
   document.querySelector('.next').addEventListener('click', function () { show((current + 1) % stops.length); });
-
-  var days = Math.ceil((new Date(window.weddingDay + 'T00:00:00') - new Date()) / 86400000);
-  if (days > 0) document.getElementById('countdown').textContent = days + ' days to go';
 </script>
 </body>
 </html>
