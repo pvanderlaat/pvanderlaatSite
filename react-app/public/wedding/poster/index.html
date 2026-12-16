@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The festival poster</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --blue: #1b2cc1; --pink: #ff5da2; --sun: #ffe34d; --white: #fff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--blue); color: var(--white); font: 1.1rem/1.55 'DM Sans', system-ui, sans-serif; overflow-x: hidden; }
+  :focus-visible { outline: 4px solid var(--white); outline-offset: 3px; }
+  h1, h2, h3 { font-family: 'Big Shoulders Display', Impact, sans-serif; font-weight: 900; text-transform: uppercase; line-height: .9; margin: 0; }
+  section, .hero { padding: clamp(2rem, 6vw, 5rem) 1.25rem; }
+  .inner { max-width: 62rem; margin: 0 auto; }
+
+  .hero { background: var(--pink); color: var(--blue); min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding-top: 1rem; }
+  .hero a { color: var(--blue); font-weight: 700; }
+  h1 { font-size: clamp(5rem, min(25vw, 30vh), 20rem); }
+  h1 span { display: block; }
+  h1 .amp { color: var(--white); mix-blend-mode: normal; font-size: .6em; }
+  h1 .second { text-align: right; }
+  .facts { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; font: 900 clamp(1.6rem, 4vw, 2.6rem)/1.1 'Big Shoulders Display', Impact, sans-serif; text-transform: uppercase; }
+  .facts p { margin: 0; }
+  .jump { background: var(--blue); color: var(--white) !important; padding: .5rem 1.5rem; text-decoration: none; border-radius: 3rem; font-size: 1.6rem; }
+
+  h2 { font-size: clamp(3rem, 10vw, 6.5rem); color: var(--sun); margin-bottom: 1.5rem; }
+  .day { border-top: 6px solid var(--white); padding: 1.25rem 0 2rem; text-align: center; }
+  .day > p { margin: 0 0 .5rem; font-weight: 700; color: var(--pink); }
+  .day ul { list-style: none; margin: 0; padding: 0; }
+  .day li { font: 900 clamp(1.8rem, 5vw, 3rem)/1.15 'Big Shoulders Display', Impact, sans-serif; text-transform: uppercase; }
+  .day li.headliner { font-size: clamp(3.5rem, 13vw, 9rem); line-height: .95; color: var(--sun); }
+  .day li small { display: block; font: 400 1rem/1.5 'DM Sans', sans-serif; text-transform: none; color: var(--white); margin-bottom: .75rem; }
+
+  .info { background: var(--sun); color: var(--blue); }
+  .info h2 { color: var(--blue); }
+  details { border-top: 4px solid var(--blue); padding: .9rem 0; }
+  summary { font: 900 1.8rem/1.2 'Big Shoulders Display', Impact, sans-serif; text-transform: uppercase; cursor: pointer; }
+  details p { margin: .5rem 0 0; max-width: 36rem; }
+
+  .ticket { display: grid; grid-template-columns: 1fr 14rem; background: var(--white); color: var(--blue); }
+  .ticket form { padding: clamp(1.25rem, 4vw, 2.5rem); }
+  .stub { border-left: 5px dashed var(--blue); background: var(--pink); display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 1.5rem; }
+  .stub h3 { font-size: 3.5rem; }
+  label { display: block; font-weight: 700; margin-bottom: 1rem; }
+  input, select { display: block; width: 100%; margin-top: .25rem; padding: .6rem; font: inherit; border: 3px solid var(--blue); border-radius: 0; background: var(--white); color: var(--blue); }
+  form button { font: 900 1.6rem 'Big Shoulders Display', Impact, sans-serif; text-transform: uppercase; background: var(--blue); color: var(--white); border: 0; border-radius: 3rem; padding: .6rem 2rem; cursor: pointer; }
+  form :focus-visible { outline-color: var(--blue); }
+  @media (max-width: 40rem) { .ticket { grid-template-columns: 1fr; } .stub { border-left: 0; border-top: 5px dashed var(--blue); } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <a href="../index.html">All three designs (sample details)</a>
+  <h1><span data-w="one">Phillip</span><span class="amp">&amp;</span><span class="second" data-w="two">Alex</span></h1>
+  <div class="facts">
+    <p><span data-w="date">Saturday, October 16, 2027</span><br><span data-w="venue">Larkspur Farm</span>, <span data-w="town">Hudson Valley, New York</span></p>
+    <a class="jump" href="#rsvp">Get your ticket</a>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="inner">
+      <h2>The lineup</h2>
+      <div class="day"><p>Friday</p><ul>
+        <li>Welcome drinks <small>6 pm in the garden</small></li>
+      </ul></div>
+      <div class="day"><p>Saturday</p><ul>
+        <li class="headliner">The vows <small>4 pm. Please be seated by 3:45.</small></li>
+        <li>Cocktail hour <small>4:45 pm on the lawn</small></li>
+        <li>Dinner and toasts <small>6 pm in the barn</small></li>
+        <li>Dancing till late <small>8 pm until they turn the lights on</small></li>
+      </ul></div>
+      <div class="day"><p>Sunday</p><ul>
+        <li>Recovery brunch <small>10 am to noon on the porch</small></li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="info">
+    <div class="inner">
+      <h2>Know before you go</h2>
+      <details open><summary>What do I wear?</summary><p>Cocktail attire in any color you like. Parts of the day are on grass.</p></details>
+      <details><summary>How do I get there?</summary><p>The nearest train station is about twenty minutes away. A shuttle will run from the inns.</p></details>
+      <details><summary>Where do I stay?</summary><p>Room blocks will be listed here once booked.</p></details>
+      <details><summary>Is there a registry?</summary><p>A registry link will go here.</p></details>
+    </div>
+  </section>
+
+  <section id="rsvp">
+    <div class="inner">
+      <h2>RSVP</h2>
+      <div class="ticket">
+        <form data-preview>
+          <label>Your name <input name="name" autocomplete="name" required></label>
+          <label>Are you in? <select name="attending"><option>I'm in</option><option>I have to miss it</option></select></label>
+          <label>A song that gets you dancing <input name="song"></label>
+          <button type="submit">Send RSVP</button>
+          <p role="status"></p>
+        </form>
+        <div class="stub"><h3>Admit one</h3><p>Reply by <span data-w="rsvpBy">August 15, 2027</span></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="../details.js"></script>
+</body>
+</html>

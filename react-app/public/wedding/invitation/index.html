@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The invitation</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  :root { --wine: #4a1420; --wine-deep: #35101a; --card: #fbfaf6; --ink: #221c2b; --gold: #a98b4f; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--wine); color: var(--ink); font: 1.15rem/1.65 'EB Garamond', Georgia, serif; text-align: center; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .back { display: inline-block; margin: 1rem; color: #e9d9c4; font-size: 1rem; }
+
+  /* Envelope */
+  .stage { min-height: 82vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem; }
+  .envelope { position: relative; width: min(30rem, 92vw); aspect-ratio: 3 / 2; margin-top: 8rem; perspective: 900px;
+              border: 0; padding: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
+  .envelope > span { position: absolute; display: block; }
+  .back-panel { inset: 0; background: var(--wine-deep); box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+  .letter { left: 6%; right: 6%; top: 8%; bottom: 8%; background: var(--card); z-index: 2; padding-top: 7%;
+            transition: transform .9s cubic-bezier(.3,.8,.3,1) .45s; }
+  .letter b { display: block; font: 400 clamp(1.8rem, 7vw, 2.7rem)/1.5 'Pinyon Script', cursive; }
+  .pocket { inset: 0; z-index: 3; background: #5c1b2a; clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); }
+  .flap { left: 0; right: 0; top: 0; height: 58%; z-index: 4; background: #6a2233; clip-path: polygon(0 0, 100% 0, 50% 100%);
+          transform-origin: top; transition: transform .6s ease, z-index 0s linear .3s; }
+  .seal { left: 50%; top: 58%; z-index: 5; width: 4.6rem; height: 4.6rem; margin: -2.3rem; border-radius: 50%;
+          background: radial-gradient(circle at 35% 30%, #d9c08a, var(--gold) 55%, #7d6331); color: #3b2b10;
+          font: 400 1.7rem/4.6rem 'Pinyon Script', cursive; transition: opacity .3s; }
+  .open .flap { transform: rotateX(180deg); z-index: 1; }
+  .open .letter { transform: translateY(-58%); }
+  .open .seal { opacity: 0; }
+  .hint { color: #e9d9c4; margin-top: 1.5rem; min-height: 2rem; }
+
+  /* Cards */
+  .suite { padding: 2rem 1rem 4rem; display: grid; gap: 3rem; justify-items: center; }
+  .card { background: var(--card); width: min(36rem, 100%); padding: clamp(2rem, 7vw, 4rem); box-shadow: 0 20px 45px rgba(0,0,0,.35);
+          outline: 1px solid var(--gold); outline-offset: -.9rem; }
+  .card.small { width: min(30rem, 100%); }
+  h1 { font: 400 clamp(3rem, 13vw, 5rem)/1.15 'Pinyon Script', cursive; margin: 1.5rem 0; }
+  h1 small { display: block; font: italic 1.4rem/2 'EB Garamond', serif; }
+  h2 { font: 400 2.6rem/1.2 'Pinyon Script', cursive; margin: 0 0 1.25rem; color: var(--wine); }
+  h3 { font: 500 1.25rem/1.4 'EB Garamond', serif; margin: 1.5rem 0 0; }
+  p { margin: .25rem 0; }
+  label { display: block; text-align: left; margin-top: 1rem; }
+  input, select { width: 100%; font: inherit; padding: .4rem 0; border: 0; border-bottom: 1px solid var(--ink); background: transparent; border-radius: 0; }
+  button.send { margin-top: 1.75rem; font: inherit; padding: .6rem 2.25rem; background: var(--wine); color: var(--card); border: 0; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">All three designs (sample details)</a>
+
+<header class="stage">
+  <button class="envelope" type="button" aria-label="Open the invitation" aria-expanded="false">
+    <span class="back-panel"></span>
+    <span class="letter"><b><span data-w="one">Phillip</span> &amp; <span data-w="two">Alex</span></b><span data-w="shortDate">October 16, 2027</span></span>
+    <span class="pocket"></span>
+    <span class="flap"></span>
+    <span class="seal" data-w="initials">P&amp;A</span>
+  </button>
+  <p class="hint" aria-live="polite">Tap the seal to open</p>
+</header>
+
+<main class="suite" id="suite">
+  <section class="card">
+    <p>Together with their families</p>
+    <h1><span data-w="one">Phillip</span> <small>and</small> <span data-w="two">Alex</span></h1>
+    <p>request the pleasure of your company at their wedding</p>
+    <h3 data-w="date">Saturday, October 16, 2027</h3>
+    <p>at four o'clock in the afternoon</p>
+    <p><span data-w="venue">Larkspur Farm</span>, <span data-w="town">Hudson Valley, New York</span></p>
+    <p><em>Dinner and dancing to follow</em></p>
+  </section>
+
+  <section class="card small">
+    <h2>The weekend</h2>
+    <h3>Friday evening</h3><p>Welcome drinks at six, in the garden</p>
+    <h3>Saturday</h3><p>Ceremony at four, then cocktails, dinner and dancing</p>
+    <h3>Sunday morning</h3><p>A farewell brunch from ten until noon</p>
+    <h3>Attire</h3><p>Black tie optional. The ceremony is on grass.</p>
+  </section>
+
+  <section class="card small">
+    <h2>Travel and stay</h2>
+    <p>The nearest train station is about twenty minutes from the farm.</p>
+    <h3>Where to stay</h3><p>Room blocks will be listed here once booked.</p>
+    <h3>Getting there</h3><p>A shuttle will run between the inns and the farm.</p>
+    <h3>Gifts</h3><p>Your company is the present. A registry link will follow.</p>
+  </section>
+
+  <section class="card small">
+    <h2>Kindly reply</h2>
+    <p>by <span data-w="rsvpBy">August 15, 2027</span></p>
+    <form data-preview>
+      <label>Your name <input name="name" autocomplete="name" required></label>
+      <label>Will you attend? <select name="attending"><option>Joyfully accepts</option><option>Regretfully declines</option></select></label>
+      <label>Dietary needs <input name="diet"></label>
+      <button class="send" type="submit">Send reply</button>
+      <p role="status"></p>
+    </form>
+  </section>
+</main>
+
+<script src="../details.js"></script>
+<script>
+  var envelope = document.querySelector('.envelope');
+  envelope.addEventListener('click', function () {
+    var first = !envelope.classList.contains('open');
+    envelope.classList.add('open');
+    envelope.setAttribute('aria-expanded', 'true');
+    envelope.setAttribute('aria-label', 'Read the invitation');
+    document.querySelector('.hint').textContent = 'Scroll down, or tap again to read';
+    if (!first) document.getElementById('suite').scrollIntoView();
+  });
+</script>
+</body>
+</html>
