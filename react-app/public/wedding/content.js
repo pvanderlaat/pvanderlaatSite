@@ -3,7 +3,7 @@
 (function () {
   var details = {
     one: 'Phillip',
-    two: 'Alex',
+    two: 'Niamh',
     date: 'Date to be announced',
     venue: 'Adare Manor',
     town: 'Adare, County Limerick, Ireland'
