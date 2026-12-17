@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Candlelight</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 1.2rem/1.65 'Cormorant Garamond', Georgia, serif; font-weight: 500; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid #b39a5f; outline-offset: 3px; }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; background: #7d8a80; }
+  img.missing { visibility: hidden; }
+  h1, h2, h3 { font-weight: 400; line-height: 1.15; }
+  h3 { font-size: 1.45rem; font-weight: 600; margin: 0 0 .2rem; }
+  .entry p { margin: 0 0 .4rem; }
+  .meta { font-style: italic; }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.75rem; padding: .7rem 1rem; }
+  nav a { text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  section { scroll-margin-top: 4rem; }
+  .back { font-size: 1rem; }
+  footer { text-align: center; padding: 2.5rem 1.25rem; font-style: italic; }
+  .credits { font-style: normal; font-size: .85rem; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  :root { --night: #101a15; --gilt: #c2a661; --cream: #f1ead7; }
+  body { background: radial-gradient(ellipse at 50% 0, #24392d, var(--night) 45rem) var(--night); color: var(--cream); text-align: center; }
+  header { padding: 1rem 1rem 0; }
+  h1 { font: 400 clamp(3.2rem, 11vw, 7rem)/1.2 'Pinyon Script', cursive; color: #e3cc8d; margin: 2rem 0 0; }
+  header p { margin: 0; }
+  .wall { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(.75rem, 2.5vw, 2rem); align-items: center; max-width: 66rem; margin: 3rem auto; padding: 0 1.25rem; }
+  .frame { border: clamp(4px, 1vw, .7rem) solid var(--gilt); outline: 1px solid var(--gilt); outline-offset: 4px; overflow: hidden; }
+  .tall { grid-column: span 3; aspect-ratio: 3 / 4; }
+  .centre { grid-column: span 6; aspect-ratio: 4 / 5; border-radius: 50% 50% 0 0 / 35% 35% 0 0; outline: 0; }
+  .trio { grid-column: span 4; aspect-ratio: 1; }
+  nav { border-block: 1px solid var(--gilt); max-width: 66rem; margin: 0 auto; }
+  h2 { font: 400 3rem/1.2 'Pinyon Script', cursive; color: #e3cc8d; margin: 0 0 1.5rem; }
+  section { max-width: 66rem; margin: 0 auto; padding: 3.5rem 1.25rem 0; }
+  .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
+  .entry { width: 19rem; max-width: 100%; padding: 1.75rem 1.5rem; border: 1px solid var(--gilt); outline: 1px solid var(--gilt); outline-offset: -.4rem; }
+  .meta { color: #d9c384; }
+  .hung { max-width: 38rem; aspect-ratio: 4 / 3; margin: 3.5rem auto 0; }
+</style>
+</head>
+<body>
+<header><a class="back" href="../index.html">All designs</a><h1><span data-w="one">Phillip</span> &amp; <span data-w="two">Niamh</span></h1><p><span data-w="date">Date to be announced</span></p><p><span data-w="venue">Adare Manor</span>, <span data-w="town">Adare, County Limerick, Ireland</span></p></header>
+<div class="wall"><div class="frame tall"><img data-album="11"></div><div class="frame centre"><img data-album="12"></div><div class="frame tall"><img data-album="0"></div><div class="frame trio"><img data-album="3"></div><div class="frame trio"><img data-album="6"></div><div class="frame trio"><img data-album="9"></div></div>
+<nav aria-label="Sections"><a href="#manor">The venue</a><a href="#travel">Getting there</a><a href="#stay">Where to stay</a><a href="#adare">In Adare</a><a href="#limerick">Limerick</a><a href="#beyond">Further afield</a><a href="#know">Good to know</a></nav>
+<main>
+<section id="manor"><h2>The venue</h2><div class="cards" data-guide="manor"></div></section>
+<div class="frame hung"><img data-estate="house"></div>
+<section id="travel"><h2>Getting there</h2><div class="cards" data-guide="travel"></div></section>
+<section id="stay"><h2>Where to stay</h2><div class="cards" data-guide="stay"></div></section>
+<section id="adare"><h2>In Adare</h2><div class="cards" data-guide="adare"></div></section>
+<div class="frame hung"><img data-estate="grounds"></div>
+<section id="limerick"><h2>Limerick</h2><div class="cards" data-guide="limerick"></div></section>
+<section id="beyond"><h2>Further afield</h2><div class="cards" data-guide="beyond"></div></section>
+<section id="know"><h2>Good to know</h2><div class="cards" data-guide="know"></div></section>
+</main>
+<footer><p>We look forward to celebrating with you in Ireland.</p><p class="credits" data-credits></p></footer>
+<script src="../content.js?v=3"></script>
+<script src="../photos.js?v=3"></script>
+</body>
+</html>
