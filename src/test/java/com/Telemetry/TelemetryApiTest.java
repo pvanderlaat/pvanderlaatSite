@@ -181,10 +181,14 @@ class TelemetryApiTest {
         mvc.perform(beacon("{\"type\":\"web.event\",\"name\":\"DROP TABLE\"}", ip)).andExpect(status().isBadRequest());
         mvc.perform(beacon("not json", ip)).andExpect(status().isBadRequest());
         long since = System.currentTimeMillis() - 60_000;
-        List<String> kinds = query("SELECT detail FROM security_events WHERE kind = 'bad_beacon' AND ts > CAST(? AS INTEGER) ORDER BY detail", Long.toString(since));
-        if (!kinds.contains("invalid_json")) {
-            Thread.sleep(2_500);
-            kinds = query("SELECT detail FROM security_events WHERE kind = 'bad_beacon' AND ts > CAST(? AS INTEGER) ORDER BY detail", Long.toString(since));
+        String sql = "SELECT detail FROM security_events WHERE kind = 'bad_beacon' AND ts > CAST(? AS INTEGER) ORDER BY detail";
+        // Other tests write bad_beacon rows too, and the writer thread may still hold one of these
+        // two after the other is stored, so wait until both are there.
+        List<String> kinds = query(sql, Long.toString(since));
+        long deadline = System.currentTimeMillis() + 5_000;
+        while (!kinds.containsAll(List.of("bad_name", "invalid_json")) && System.currentTimeMillis() < deadline) {
+            Thread.sleep(50);
+            kinds = query(sql, Long.toString(since));
         }
         assertTrue(kinds.contains("bad_name"), kinds.toString());
         assertTrue(kinds.contains("invalid_json"), kinds.toString());
