@@ -99,13 +99,39 @@ class IntegrationTest {
         return "http://localhost:" + port + path;
     }
 
-    private String getValidToken() {
+    private ResponseEntity<Map> signIn() {
         MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
         body.add("password", "testpassword");
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-        ResponseEntity<Map> resp = restTemplate.postForEntity(url("/api/auth"), new HttpEntity<>(body, headers), Map.class);
-        return (String) resp.getBody().get("auth");
+        return restTemplate.postForEntity(url("/api/auth"), new HttpEntity<>(body, headers), Map.class);
+    }
+
+    /** Signs in and returns the "pv_session=..." pair to send back in a Cookie header. */
+    private String getSessionCookie() {
+        String setCookie = signIn().getHeaders().getFirst(HttpHeaders.SET_COOKIE);
+        assertNotNull(setCookie, "Sign-in should set the session cookie");
+        return setCookie.split(";", 2)[0];
+    }
+
+    /** Headers for a form POST from the site's own page, carrying the session cookie. */
+    private HttpHeaders sameSitePost(String cookie) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+        headers.set(HttpHeaders.COOKIE, cookie);
+        headers.set(HttpHeaders.ORIGIN, "http://localhost:" + port);
+        return headers;
+    }
+
+    private MultiValueMap<String, String> resumeTitleUpdate(String title) {
+        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
+        body.add("operation", "update");
+        body.add("table", "resume");
+        body.add("idField", "resume_id");
+        body.add("idValue", "1");
+        body.add("field", "title");
+        body.add("value", title);
+        return body;
     }
 
     // --- GET /api/resume ---
@@ -140,17 +166,83 @@ class IntegrationTest {
     // --- POST /api/auth ---
 
     @Test
-    void postAuthWithCorrectPasswordReturnsToken() {
+    void postAuthWithCorrectPasswordSetsSessionCookie() {
+        ResponseEntity<Map> resp = signIn();
+
+        assertEquals(HttpStatus.OK, resp.getStatusCode());
+        assertEquals(true, resp.getBody().get("auth"), "The body says it worked but holds no token");
+        assertNull(resp.getBody().get("error"));
+
+        String setCookie = resp.getHeaders().getFirst(HttpHeaders.SET_COOKIE);
+        assertNotNull(setCookie);
+        assertTrue(setCookie.startsWith("pv_session="), setCookie);
+        assertTrue(setCookie.contains("HttpOnly"), setCookie);
+        assertTrue(setCookie.contains("SameSite=Lax"), setCookie);
+        assertTrue(setCookie.contains("Path=/"), setCookie);
+        assertTrue(setCookie.contains("Max-Age=86400"), setCookie);
+    }
+
+    @Test
+    void postAuthWithWrongPasswordSetsNoCookie() {
         MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-        body.add("password", "testpassword");
+        body.add("password", "wrongpassword");
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
 
         ResponseEntity<Map> resp = restTemplate.postForEntity(url("/api/auth"), new HttpEntity<>(body, headers), Map.class);
 
+        assertNull(resp.getHeaders().getFirst(HttpHeaders.SET_COOKIE));
+    }
+
+    // --- GET /api/authStatus ---
+
+    @Test
+    void authStatusIsTrueWithSessionCookie() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(HttpHeaders.COOKIE, getSessionCookie());
+        ResponseEntity<Map> resp = restTemplate.exchange(url("/api/authStatus"), HttpMethod.GET, new HttpEntity<>(headers), Map.class);
+        assertEquals(true, resp.getBody().get("authStatus"));
+    }
+
+    @Test
+    void authStatusIsFalseWithoutCookie() {
+        ResponseEntity<Map> resp = restTemplate.getForEntity(url("/api/authStatus"), Map.class);
+        assertEquals(false, resp.getBody().get("authStatus"));
+    }
+
+    // --- Pages carry the signed-in flag, so a new tab shows admin controls ---
+
+    @Test
+    void servedPageSaysSignedInWhenCookieIsValid() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setAccept(java.util.List.of(MediaType.TEXT_HTML));
+        headers.set(HttpHeaders.COOKIE, getSessionCookie());
+        ResponseEntity<String> resp = restTemplate.exchange(url("/resume"), HttpMethod.GET, new HttpEntity<>(headers), String.class);
+        assertTrue(resp.getBody().contains("\"signedIn\":true"), "Page should carry signedIn=true");
+        assertTrue(resp.getHeaders().getCacheControl().contains("private"));
+    }
+
+    @Test
+    void servedPageSaysSignedOutWithoutCookie() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setAccept(java.util.List.of(MediaType.TEXT_HTML));
+        ResponseEntity<String> resp = restTemplate.exchange(url("/"), HttpMethod.GET, new HttpEntity<>(headers), String.class);
         assertEquals(HttpStatus.OK, resp.getStatusCode());
-        assertNotNull(resp.getBody().get("auth"));
-        assertNull(resp.getBody().get("error"));
+        assertTrue(resp.getBody().contains("\"signedIn\":false"), "Page should carry signedIn=false");
+    }
+
+    // --- POST /api/logout ---
+
+    @Test
+    void logoutEndsTheSessionAndClearsTheCookie() {
+        String cookie = getSessionCookie();
+        ResponseEntity<Map> resp = restTemplate.postForEntity(url("/api/logout"),
+                new HttpEntity<>(new LinkedMultiValueMap<String, String>(), sameSitePost(cookie)), Map.class);
+        assertTrue(resp.getHeaders().getFirst(HttpHeaders.SET_COOKIE).contains("Max-Age=0"));
+
+        ResponseEntity<Map> write = restTemplate.postForEntity(url("/api/resume"),
+                new HttpEntity<>(resumeTitleUpdate("After logout"), sameSitePost(cookie)), Map.class);
+        assertEquals("Unauthorized", write.getBody().get("error"));
     }
 
     @Test
@@ -186,25 +278,38 @@ class IntegrationTest {
     }
 
     @Test
-    void postResumeWithValidTokenUpdatesAndReturnsResume() {
-        String token = getValidToken();
-        assertNotNull(token, "Could not obtain auth token for test");
+    void postResumeWithSessionCookieUpdatesAndReturnsResume() {
+        String cookie = getSessionCookie();
 
-        MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-        body.add("operation", "update");
-        body.add("table", "resume");
-        body.add("idField", "resume_id");
-        body.add("idValue", "1");
-        body.add("field", "title");
-        body.add("value", "Updated Engineer");
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-        headers.set("Authorization", "Bearer " + token);
-
-        ResponseEntity<Map> resp = restTemplate.postForEntity(url("/api/resume"), new HttpEntity<>(body, headers), Map.class);
+        ResponseEntity<Map> resp = restTemplate.postForEntity(url("/api/resume"),
+                new HttpEntity<>(resumeTitleUpdate("Updated Engineer"), sameSitePost(cookie)), Map.class);
 
         assertEquals(HttpStatus.OK, resp.getStatusCode());
         assertNotNull(resp.getBody().get("resume"));
+    }
+
+    @Test
+    void postResumeFromAnotherSiteIsRejectedEvenWithCookie() {
+        HttpHeaders headers = sameSitePost(getSessionCookie());
+        headers.set(HttpHeaders.ORIGIN, "https://evil.example");
+
+        ResponseEntity<Map> resp = restTemplate.postForEntity(url("/api/resume"),
+                new HttpEntity<>(resumeTitleUpdate("Hacker"), headers), Map.class);
+
+        assertEquals("Unauthorized", resp.getBody().get("error"));
+    }
+
+    @Test
+    void postResumeWithOldBearerHeaderIsRejected() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+        headers.set(HttpHeaders.ORIGIN, "http://localhost:" + port);
+        headers.set(HttpHeaders.AUTHORIZATION, "Bearer " + com.Data.Auth.createNewBearerToken());
+
+        ResponseEntity<Map> resp = restTemplate.postForEntity(url("/api/resume"),
+                new HttpEntity<>(resumeTitleUpdate("Hacker"), headers), Map.class);
+
+        assertEquals("Unauthorized", resp.getBody().get("error"));
     }
 
     // --- GET /api/ edge cases ---

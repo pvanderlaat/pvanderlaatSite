@@ -10,16 +10,10 @@ export async function makePostRequest(key: string, bodyData: Record<string, unkn
 
 export async function makePostRequestForResumePdf(formData: FormData): Promise<void> {
     const path = getApiPath('resumepdf');
-    const headers: Record<string, string> = {};
-
-    const bearerToken = GlobalData.getBearerToken();
-    if (bearerToken) {
-        headers["Authorization"] = `Bearer ${bearerToken}`;
-    }
 
     await fetch(path, {
         method: 'POST',
-        headers,
+        credentials: 'include',
         body: formData,
     })
         .then(response => response.json())
@@ -29,18 +23,12 @@ export async function makePostRequestForResumePdf(formData: FormData): Promise<v
 
 export async function makePostRequestForProjectImage(formData: FormData, projectId: string | number): Promise<any> {
     const path = getApiPath('projectImage');
-    const headers: Record<string, string> = {};
-
-    const bearerToken = GlobalData.getBearerToken();
-    if (bearerToken) {
-        headers["Authorization"] = `Bearer ${bearerToken}`;
-    }
 
     formData.append('project_id', String(projectId));
 
     return await fetch(path, {
         method: 'POST',
-        headers,
+        credentials: 'include',
         body: formData,
     })
         .then(response => response.json())
@@ -64,8 +52,21 @@ export async function makeGetForResumePdf(): Promise<Blob> {
     return response.blob();
 }
 
+/** Signs in. On success the server sets the session cookie and this returns true. */
 export async function makeAuthPost(password: string): Promise<any> {
     return await fetchWithOptions("POST", "auth", { password });
+}
+
+/** Signs out: the server ends the session and deletes the cookie. */
+export async function makeLogoutPost(): Promise<void> {
+    await fetchWithOptions("POST", "logout", {});
+}
+
+/** Asks the server whether this browser's session cookie is valid. */
+export async function getAuthStatus(): Promise<boolean> {
+    const response = await fetch(getApiPath('authStatus'), { credentials: 'include' });
+    const data = await response.json();
+    return data?.authStatus === true;
 }
 
 async function fetchWithOptions(method: string, key: string, bodyData: Record<string, unknown>): Promise<any> {
@@ -83,16 +84,12 @@ async function fetchWithOptions(method: string, key: string, bodyData: Record<st
         "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
     };
 
-    if (method === "POST") {
-        const bearerToken = GlobalData.getBearerToken();
-        if (bearerToken) {
-            headers["Authorization"] = `Bearer ${bearerToken}`;
-        }
-    }
-
+    // The admin session rides along in its HttpOnly cookie. 'include' also sends it from the
+    // React dev server, which calls the API on another port.
     const apiResponse = await fetch(path, {
         method,
         headers,
+        credentials: 'include',
         body: bodyParams.toString()
     });
 

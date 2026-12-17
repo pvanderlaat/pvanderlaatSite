@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import GlobalData from '../../globalData/GlobalData';
-import { makeAuthPost } from '../../callApi/Fetch';
+import { makeAuthPost, makeLogoutPost } from '../../callApi/Fetch';
 import { LoadingMask } from '../../components/LoadingMask';
 
 export const AuthPage = () => {
@@ -18,7 +18,8 @@ export const AuthPage = () => {
         try {
             const response = await makeAuthPost(password);
             if (response) {
-                GlobalData.setBearerToken(response);
+                // The server has set the session cookie, so other tabs are signed in too.
+                GlobalData.setSignedIn(true);
                 navigate(returnTo);
             } else {
                 alert('Incorrect password');
@@ -30,7 +31,32 @@ export const AuthPage = () => {
         }
     };
 
+    const handleSignOut = async () => {
+        setIsLoading(true);
+        try {
+            await makeLogoutPost();
+        } finally {
+            GlobalData.setSignedIn(false);
+            setIsLoading(false);
+        }
+    };
+
     if (isLoading) return <LoadingMask />;
+
+    if (GlobalData.isSignedIn()) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen text-center p-4">
+                <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-8">You're signed in</h2>
+                <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="bg-teal-500 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-teal-600 transition-colors duration-200"
+                >
+                    Sign out
+                </button>
+            </div>
+        );
+    }
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen text-center p-4">

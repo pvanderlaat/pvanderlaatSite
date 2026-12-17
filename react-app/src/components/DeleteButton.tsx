@@ -29,7 +29,7 @@ export const DeleteButton = ({ onStart, endpoint, table, idField, idValue, idFie
         if (onSuccess) onSuccess(result);
     };
 
-    if (!GlobalData.hasBearerToken()) return null;
+    if (!GlobalData.isSignedIn()) return null;
 
     return (
         <button

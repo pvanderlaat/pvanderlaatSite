@@ -45,6 +45,10 @@ class TelemetryApiTest {
         return "198.51.100." + ThreadLocalRandom.current().nextInt(1, 255);
     }
 
+    private static jakarta.servlet.http.Cookie session(String token) {
+        return new jakarta.servlet.http.Cookie(com.Data.AuthCookie.NAME, token);
+    }
+
     private static MockHttpServletRequestBuilder beacon(String body, String clientIp) {
         return beacon(body, clientIp, "http://localhost", CHROME);
     }
@@ -147,7 +151,7 @@ class TelemetryApiTest {
         mvc.perform(beacon(pageviewBody(marker + "bot"), randomIp(), "http://localhost", "Googlebot/2.1"))
             .andExpect(status().isNoContent());
         String token = Auth.createNewBearerToken();
-        mvc.perform(beacon(pageviewBody(marker + "own"), randomIp()).header("Authorization", "Bearer " + token))
+        mvc.perform(beacon(pageviewBody(marker + "own"), randomIp()).cookie(session(token)))
             .andExpect(status().isNoContent());
         assertEquals(List.of("1|0"), query("SELECT is_bot, is_owner FROM pageviews WHERE referrer_domain = ?", marker + "bot.example"));
         assertEquals(List.of("0|1"), query("SELECT is_bot, is_owner FROM pageviews WHERE referrer_domain = ?", marker + "own.example"));
@@ -222,13 +226,13 @@ class TelemetryApiTest {
     @Test
     void adminVisitorsNeedsAValidToken() throws Exception {
         mvc.perform(get("/api/admin/telemetry/visitors")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/admin/telemetry/visitors").header("Authorization", "Bearer nope")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/admin/telemetry/visitors").cookie(session("nope"))).andExpect(status().isUnauthorized());
         String token = Auth.createNewBearerToken();
-        mvc.perform(get("/api/admin/telemetry/visitors").header("Authorization", "Bearer " + token))
+        mvc.perform(get("/api/admin/telemetry/visitors").cookie(session(token)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.totals.views").isNumber())
             .andExpect(jsonPath("$.ipHashes").isArray());
-        mvc.perform(get("/api/admin/telemetry/visitors?from=nope").header("Authorization", "Bearer " + token))
+        mvc.perform(get("/api/admin/telemetry/visitors?from=nope").cookie(session(token)))
             .andExpect(status().isBadRequest());
     }
 
@@ -238,7 +242,7 @@ class TelemetryApiTest {
         mvc.perform(beacon(pageviewBody(marker), randomIp())).andExpect(status().isNoContent());
         query("SELECT id FROM pageviews WHERE referrer_domain = ?", marker + ".example"); // wait for the writer
         String token = Auth.createNewBearerToken();
-        mvc.perform(get("/api/admin/telemetry/visitors").header("Authorization", "Bearer " + token))
+        mvc.perform(get("/api/admin/telemetry/visitors").cookie(session(token)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.referrers[?(@.name == '" + marker + ".example')].views").value(1));
     }
@@ -295,13 +299,13 @@ class TelemetryApiTest {
     void adminElementsNeedsAValidToken() throws Exception {
         mvc.perform(get("/api/admin/telemetry/elements")).andExpect(status().isUnauthorized());
         String token = Auth.createNewBearerToken();
-        mvc.perform(get("/api/admin/telemetry/elements?path=/projects&name=project-card&id=9").header("Authorization", "Bearer " + token))
+        mvc.perform(get("/api/admin/telemetry/elements?path=/projects&name=project-card&id=9").cookie(session(token)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.elements").isArray())
             .andExpect(jsonPath("$.items").isArray())
             .andExpect(jsonPath("$.days.length()").value(30))
             .andExpect(jsonPath("$.sections").isArray());
-        mvc.perform(get("/api/admin/telemetry/elements?to=bad").header("Authorization", "Bearer " + token))
+        mvc.perform(get("/api/admin/telemetry/elements?to=bad").cookie(session(token)))
             .andExpect(status().isBadRequest());
     }
 
@@ -313,7 +317,7 @@ class TelemetryApiTest {
             .andExpect(status().isNoContent());
         query("SELECT id FROM interactions WHERE item_id = ?", id); // wait for the writer
         String token = Auth.createNewBearerToken();
-        mvc.perform(get("/api/admin/telemetry/elements?path=/projects&name=project-open-button").header("Authorization", "Bearer " + token))
+        mvc.perform(get("/api/admin/telemetry/elements?path=/projects&name=project-open-button").cookie(session(token)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[?(@.itemId == '" + id + "')].clicks").value(1));
     }

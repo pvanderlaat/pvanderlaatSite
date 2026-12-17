@@ -3,7 +3,7 @@ import GlobalData from './GlobalData';
 describe('GlobalData', () => {
     beforeEach(() => {
         GlobalData.globalData = {};
-        GlobalData.bearerToken = undefined;
+        GlobalData.signedIn = false;
     });
 
     describe('initializeGlobalData', () => {
@@ -29,14 +29,14 @@ describe('GlobalData', () => {
             delete (window as any).__INITIAL_DATA__;
         });
 
-        test('sets bearer token when adminMode is in the URL search string', () => {
+        test('shows admin controls when adminMode is in the URL search string', () => {
             Object.defineProperty(window, 'location', {
                 value: { search: '?adminMode=true' },
                 writable: true,
             });
             GlobalData.globalData = {};
             GlobalData.initializeGlobalData();
-            expect(GlobalData.hasBearerToken()).toBe(true);
+            expect(GlobalData.isSignedIn()).toBe(true);
             Object.defineProperty(window, 'location', {
                 value: { search: '' },
                 writable: true,
@@ -55,23 +55,35 @@ describe('GlobalData', () => {
         });
     });
 
-    describe('bearer token', () => {
-        test('hasBearerToken returns false when no token is set', () => {
-            expect(GlobalData.hasBearerToken()).toBe(false);
+    describe('signed-in state', () => {
+        test('isSignedIn is false by default', () => {
+            expect(GlobalData.isSignedIn()).toBe(false);
         });
 
-        test('hasBearerToken returns true after setBearerToken is called', () => {
-            GlobalData.setBearerToken('abc123');
-            expect(GlobalData.hasBearerToken()).toBe(true);
+        test('reads the signed-in flag the server put in the page', () => {
+            (window as any).__INITIAL_DATA__ = { signedIn: true };
+            GlobalData.globalData = undefined as any;
+            GlobalData.initializeGlobalData();
+            expect(GlobalData.isSignedIn()).toBe(true);
+            expect(GlobalData.hasServerSignedInState()).toBe(true);
+            delete (window as any).__INITIAL_DATA__;
         });
 
-        test('getBearerToken returns the set token', () => {
-            GlobalData.setBearerToken('my-token');
-            expect(GlobalData.getBearerToken()).toBe('my-token');
+        test('hasServerSignedInState is false when the page carried no flag', () => {
+            GlobalData.globalData = {};
+            expect(GlobalData.hasServerSignedInState()).toBe(false);
         });
 
-        test('getBearerToken returns undefined when no token is set', () => {
-            expect(GlobalData.getBearerToken()).toBeUndefined();
+        test('setSignedIn notifies subscribers only on change', () => {
+            const listener = jest.fn();
+            const unsubscribe = GlobalData.subscribe(listener);
+            GlobalData.setSignedIn(true);
+            GlobalData.setSignedIn(true);
+            expect(listener).toHaveBeenCalledTimes(1);
+            expect(GlobalData.isSignedIn()).toBe(true);
+            unsubscribe();
+            GlobalData.setSignedIn(false);
+            expect(listener).toHaveBeenCalledTimes(1);
         });
     });
 });

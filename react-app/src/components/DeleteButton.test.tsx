@@ -10,11 +10,11 @@ jest.mock('../callApi/Fetch', () => ({
 jest.mock('../globalData/GlobalData', () => ({
     __esModule: true,
     default: {
-        hasBearerToken: jest.fn(),
+        isSignedIn: jest.fn(),
     },
 }));
 
-const mockedHasBearerToken = GlobalData.hasBearerToken as jest.Mock;
+const mockedIsSignedIn = GlobalData.isSignedIn as jest.Mock;
 const mockedMakePostRequest = makePostRequest as jest.Mock;
 
 beforeEach(() => {
@@ -22,16 +22,16 @@ beforeEach(() => {
 });
 
 describe('DeleteButton', () => {
-    test('renders nothing when no bearer token', () => {
-        mockedHasBearerToken.mockReturnValue(false);
+    test('renders nothing when signed out', () => {
+        mockedIsSignedIn.mockReturnValue(false);
         const { container } = render(
             <DeleteButton endpoint="projects" table="projects" idField="project_id" idValue={1} />
         );
         expect(container.firstChild).toBeNull();
     });
 
-    test('renders the - button when bearer token is present', () => {
-        mockedHasBearerToken.mockReturnValue(true);
+    test('renders the - button when signed in', () => {
+        mockedIsSignedIn.mockReturnValue(true);
         render(
             <DeleteButton endpoint="projects" table="projects" idField="project_id" idValue={1} />
         );
@@ -40,7 +40,7 @@ describe('DeleteButton', () => {
     });
 
     test('calls makePostRequest with correct params on click', async () => {
-        mockedHasBearerToken.mockReturnValue(true);
+        mockedIsSignedIn.mockReturnValue(true);
         mockedMakePostRequest.mockResolvedValue([]);
 
         render(
@@ -69,7 +69,7 @@ describe('DeleteButton', () => {
     });
 
     test('calls onSuccess with the result after a successful request', async () => {
-        mockedHasBearerToken.mockReturnValue(true);
+        mockedIsSignedIn.mockReturnValue(true);
         const returnedData = [{ project_id: 1 }];
         mockedMakePostRequest.mockResolvedValue(returnedData);
         const onSuccess = jest.fn();

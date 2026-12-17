@@ -55,7 +55,7 @@ beforeEach(() => {
     sendBeacon.mockClear();
     resetTrackingState();
     document.body.innerHTML = '';
-    GlobalData.bearerToken = undefined;
+    GlobalData.signedIn = false;
     Object.defineProperty(window.navigator, 'sendBeacon', { value: sendBeacon, configurable: true });
     Object.defineProperty(window.navigator, 'globalPrivacyControl', { value: undefined, configurable: true });
     Object.defineProperty(window.navigator, 'doNotTrack', { value: null, configurable: true });

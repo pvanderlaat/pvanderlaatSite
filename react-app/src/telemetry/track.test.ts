@@ -25,7 +25,7 @@ function setNavigator(props: Record<string, unknown>) {
 beforeEach(() => {
     jest.clearAllMocks();
     resetTrackingState();
-    GlobalData.bearerToken = undefined;
+    GlobalData.signedIn = false;
     setNavigator({ sendBeacon, globalPrivacyControl: undefined, doNotTrack: null });
     (global as any).fetch = fetchMock;
     Object.defineProperty(document, 'referrer', { value: 'https://news.example.com/post?id=1', configurable: true });
@@ -68,13 +68,19 @@ describe('track.ts', () => {
         expect(body).toEqual({ type: 'web.event', path: '/projects', name: 'project_click', props: { projectId: 9 } });
     });
 
-    test('uses fetch with keepalive and the admin token when logged in, so the server can tag is_owner', () => {
-        GlobalData.setBearerToken('tok');
+    test('uses sendBeacon even when signed in: the session cookie lets the server tag is_owner', () => {
+        GlobalData.setSignedIn(true);
         trackPageview('/', 'k1');
-        expect(sendBeacon).not.toHaveBeenCalled();
+        expect(sendBeacon).toHaveBeenCalledTimes(1);
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    test('falls back to fetch with keepalive and the cookie when sendBeacon is missing', () => {
+        setNavigator({ sendBeacon: undefined });
+        trackPageview('/', 'k1');
         expect(fetchMock).toHaveBeenCalledTimes(1);
         const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-        expect(init).toMatchObject({ method: 'POST', keepalive: true, headers: { Authorization: 'Bearer tok' } });
+        expect(init).toMatchObject({ method: 'POST', keepalive: true, credentials: 'include' });
     });
 
     test.each([

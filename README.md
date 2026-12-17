@@ -19,7 +19,7 @@ Telemetry (phase 2: visitor analytics)
 - telemetry.db lives in /telemetry in production and in ../telemetry in dev (override with -DTELEMETRY_DIR=... or the
   TELEMETRY_DIR env var). The folder is created if missing; if it can't be opened, telemetry is disabled and the site still works.
 - Without Cloudflare in front (local dev), events have no geo fields and ip_source=peer.
-- Public stats: /stats (GET /api/stats/summary). Admin: /admin/telemetry (log in at /auth first; the token lasts 5 minutes).
+- Public stats: /stats (GET /api/stats/summary). Admin: /admin/telemetry (sign in at /auth first). The session is an HttpOnly cookie, shared by every tab; it ends after 2 hours idle or 24 hours in all, on restart, or when you sign out at /auth.
 - Element tracking (phase 3): add data-log="name" (and data-log-id="item") to any element to record its impressions
   (>= 50% on screen for >= 1 s, once per page view) and clicks. Names must match ^[a-z0-9-]{1,48}$, ids <= 32 characters.
   Top-level tagged elements (no tagged ancestor) are treated as page sections for the scroll-depth view.

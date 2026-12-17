@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import GlobalData from '../globalData/GlobalData';
-import { useLocation } from 'react-router-dom';
 import { makePostRequest } from '../callApi/Fetch';
 
 interface EditFieldWrapperProps {
@@ -25,14 +24,10 @@ export const EditFieldWrapper = ({
 }: EditFieldWrapperProps) => {
     const [open, setOpen] = useState(false);
     const [formValue, setFormValue] = useState(fieldText);
-    const [hasBearerToken, setHasBearerToken] = useState(GlobalData.hasBearerToken());
-    const location = useLocation();
+    // App re-renders the tree when this changes, so reading it on each render is enough.
+    const signedIn = GlobalData.isSignedIn();
 
-    useEffect(() => {
-        setHasBearerToken(GlobalData.hasBearerToken());
-    }, [location]);
-
-    if (adminOnly && !hasBearerToken) return null;
+    if (adminOnly && !signedIn) return null;
 
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
@@ -59,7 +54,7 @@ export const EditFieldWrapper = ({
         handleClose();
     };
 
-    if (!hasBearerToken) {
+    if (!signedIn) {
         return renderRichHtmlString(html);
     }
 

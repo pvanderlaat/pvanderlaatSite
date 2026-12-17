@@ -84,7 +84,7 @@ export interface ElementsFilter {
     id?: string;
 }
 
-/** Thrown when an admin call gets 401: the 5-minute token has expired or is missing. */
+/** Thrown when an admin call gets 401: the session has expired or there isn't one. */
 export class UnauthorizedError extends Error {
     constructor() {
         super('Unauthorized');
@@ -99,13 +99,14 @@ export async function getStatsSummary(): Promise<StatsSummary> {
 }
 
 async function getAdmin<T>(endpoint: string, params: Record<string, string>, what: string): Promise<T> {
-    const token = GlobalData.getBearerToken();
-    if (!token) throw new UnauthorizedError();
     const query = new URLSearchParams(params).toString();
     const response = await fetch(`${getApiPath(`admin/telemetry/${endpoint}`)}?${query}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
     });
-    if (response.status === 401) throw new UnauthorizedError();
+    if (response.status === 401) {
+        GlobalData.setSignedIn(false);
+        throw new UnauthorizedError();
+    }
     if (!response.ok) throw new Error(`${what} unavailable (${response.status})`);
     return response.json();
 }

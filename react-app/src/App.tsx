@@ -7,7 +7,7 @@ page where people can explore my different projects and sort by categories,
 and then an individual project page containing more details about each project.
 */
 
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { Home as HomeIcon, FileText, Briefcase } from 'lucide-react';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { HomePage } from './pages/home/HomePage';
@@ -19,6 +19,7 @@ import { SpinPage } from './pages/spin/SpinPage';
 import { PageTracker } from './telemetry/PageTracker';
 import { LoadingMask } from './components/LoadingMask';
 import GlobalData from './globalData/GlobalData';
+import { getAuthStatus } from './callApi/Fetch';
 
 // The telemetry pages carry the chart library; load them only when visited.
 const StatsPage = lazy(() => import('./pages/stats/StatsPage').then(m => ({ default: m.StatsPage })));
@@ -53,6 +54,18 @@ const NavHeader = () => {
 
 const App = () => {
     GlobalData.initializeGlobalData();
+    // Re-render everything when the admin session starts or ends, so admin controls show or hide.
+    useSyncExternalStore(GlobalData.subscribe, () => GlobalData.isSignedIn());
+
+    useEffect(() => {
+        // Pages served by the Spring app already say whether you're signed in; the React dev
+        // server's page doesn't, so ask.
+        if (GlobalData.hasServerSignedInState()) return;
+        getAuthStatus()
+            .then(signedIn => { if (signedIn) GlobalData.setSignedIn(true); })
+            .catch(() => undefined);
+    }, []);
+
     return (
         <BrowserRouter>
             <PageTracker />

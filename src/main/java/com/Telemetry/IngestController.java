@@ -1,7 +1,7 @@
 package com.Telemetry;
 
 import com.Application;
-import com.Data.Auth;
+import com.Data.AuthCookie;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -159,10 +159,9 @@ public class IngestController {
         return s.length() > max ? s.substring(0, max) : s;
     }
 
-    /** A request with a valid admin bearer token is the site owner (tagged and left out of stats). */
+    /** A request with a valid admin session cookie is the site owner (tagged and left out of stats). */
     static boolean isOwner(HttpServletRequest request) {
-        String auth = request.getHeader("Authorization");
-        return auth != null && auth.startsWith("Bearer ") && Auth.verifyBearerToken(auth.substring(7));
+        return AuthCookie.isSignedIn(request);
     }
 
     /**
@@ -170,7 +169,7 @@ public class IngestController {
      * was sent to (Cloudflare's tunnel keeps the public Host header). In dev the React dev
      * server's origin is allowed too.
      */
-    static boolean originAllowed(HttpServletRequest request) {
+    public static boolean originAllowed(HttpServletRequest request) {
         String origin = request.getHeader("Origin");
         if (origin == null || origin.isBlank()) return false;
         if (Application.isDev && DEV_ORIGINS.contains(origin)) return true;

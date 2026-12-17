@@ -9,10 +9,12 @@ import org.springframework.core.io.Resource;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDDocumentInformation;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.core.io.FileSystemResource;
 import java.util.Map;
 import java.io.File;
 import com.Data.Auth;
+import com.Data.AuthCookie;
 import java.io.IOException;
 import com.Data.Resume;
 import com.Data.Projects;
@@ -25,11 +27,15 @@ public class ApiController {
 	public Object handleApi(
 			@PathVariable(required = false) String suffix,
 			@RequestParam(defaultValue = "empty") String name,
-			@PathVariable(required = false, name = "project_id") String projectId) {
+			@PathVariable(required = false, name = "project_id") String projectId,
+			HttpServletRequest request) {
 		if (suffix == null) {
 			return "Default API endpoint";
 		}
 		switch (suffix) {
+			case "authStatus":
+				// Lets the page check the HttpOnly session cookie, which its scripts can't read.
+				return Map.of("authStatus", AuthCookie.isSignedIn(request));
 			case "resume":
 				return Resume.getDataForResume();
 			case "resumepdf":
@@ -82,7 +88,8 @@ public class ApiController {
 	public Object handleApiPost(@PathVariable(required = false) String suffix,
 			@RequestParam(required = false) Map<String, String> params,
 			@RequestParam(required = false, name = "file") MultipartFile file,
-			HttpServletRequest request) {
+			HttpServletRequest request,
+			HttpServletResponse response) {
 		// Structured param handling for endpoints
 		if (suffix == null) {
 			return Map.of("error", "Missing endpoint suffix");
@@ -147,10 +154,18 @@ public class ApiController {
 				if (password == null || password.isBlank()) {
 					return Map.of("error", "Missing password parameter");
 				} else if (Auth.isValidPassWord(password)) {
-					return Map.of("auth", Auth.createNewBearerToken());
+					// The token goes only into the HttpOnly cookie; the page just learns that it worked.
+					response.addHeader(HttpHeaders.SET_COOKIE, AuthCookie.create(Auth.createNewBearerToken()));
+					return Map.of("auth", true);
 				} else {
 					return Map.of("error", "Invalid password");
 				}
+			case "logout":
+				if (AuthCookie.canWrite(request)) {
+					Auth.clearToken();
+				}
+				response.addHeader(HttpHeaders.SET_COOKIE, AuthCookie.cleared());
+				return Map.of("logout", true);
 			case "projects":
 			case "projectTechnologies":
 				if (!validate(request)) {
@@ -181,11 +196,6 @@ public class ApiController {
 	}
 
 	private boolean validate(HttpServletRequest request) {
-		String authHeaderProjects = request.getHeader("Authorization");
-		String tokenProjects = authHeaderProjects != null && authHeaderProjects.startsWith("Bearer ") ? authHeaderProjects.substring(7) : null;
-		if (!Auth.verifyBearerToken(tokenProjects)) {
-			return false;
-		}
-		return true;
+		return AuthCookie.canWrite(request);
 	}
 }

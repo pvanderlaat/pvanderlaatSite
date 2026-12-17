@@ -25,7 +25,7 @@ export const AddButton = ({ onStart, endpoint, table, idField, idValue, onSucces
         if (onSuccess) onSuccess(result);
     };
 
-    if (!GlobalData.hasBearerToken()) return null;
+    if (!GlobalData.isSignedIn()) return null;
 
     return (
         <button
