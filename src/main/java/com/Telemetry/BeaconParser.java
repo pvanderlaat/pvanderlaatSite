@@ -18,11 +18,14 @@ import java.util.regex.Pattern;
  * Validates a beacon body from track.ts. The body is one JSON object or an array of them:
  *
  *   {"type":"web.pageview","path":"/projects","referrer":"https://news.ycombinator.com/item?id=1",
- *    "sw":1440,"utm_source":"newsletter"}
+ *    "sw":1440,"utm_source":"newsletter","t":1765720000000}
  *   {"type":"web.event","path":"/resume","name":"resume_download","props":{"format":"pdf"}}
  *   {"type":"web.interaction","path":"/projects","items":[
- *     {"kind":"impression","name":"project-card","id":"9","parents":["projects-grid"],"ms":2300},
- *     {"kind":"click","name":"project-open-button","id":"9","parents":["projects-grid","project-card"]}]}
+ *     {"kind":"impression","name":"project-card","id":"9","parents":["projects-grid"],"ms":2300,"t":1765720000000},
+ *     {"kind":"click","name":"project-open-button","id":"9","parents":["projects-grid","project-card"],"t":1765720004000}]}
+ *
+ * "t" is when the event happened, in epoch ms by the browser's clock (page views and interaction
+ * items). The parser only reads it; IngestController decides whether to trust it.
  *
  * Unknown fields are dropped. A body that isn't JSON, an unknown type or a bad custom event
  * name rejects the whole request as bad_beacon. An interaction item with a bad element name
@@ -54,18 +57,18 @@ public final class BeaconParser {
     /** A validated beacon event, before server enrichment. Fields not used by its type are null. */
     public record Beacon(String type, String path, String referrer, String referrerDomain,
                          String utmSource, String screenBucket, String name, String propertiesJson,
-                         String kind, String itemId, String parents, Long visibleMs) {
+                         String kind, String itemId, String parents, Long visibleMs, Long clientTs) {
 
-        static Beacon pageview(String path, String referrer, String domain, String utm, String bucket) {
-            return new Beacon(TelemetryEvent.PAGEVIEW, path, referrer, domain, utm, bucket, null, null, null, null, null, null);
+        static Beacon pageview(String path, String referrer, String domain, String utm, String bucket, Long clientTs) {
+            return new Beacon(TelemetryEvent.PAGEVIEW, path, referrer, domain, utm, bucket, null, null, null, null, null, null, clientTs);
         }
 
         static Beacon customEvent(String path, String name, String propertiesJson) {
-            return new Beacon(TelemetryEvent.CUSTOM_EVENT, path, null, null, null, null, name, propertiesJson, null, null, null, null);
+            return new Beacon(TelemetryEvent.CUSTOM_EVENT, path, null, null, null, null, name, propertiesJson, null, null, null, null, null);
         }
 
-        static Beacon interaction(String path, String kind, String name, String itemId, String parents, Long visibleMs) {
-            return new Beacon(TelemetryEvent.INTERACTION, path, null, null, null, null, name, null, kind, itemId, parents, visibleMs);
+        static Beacon interaction(String path, String kind, String name, String itemId, String parents, Long visibleMs, Long clientTs) {
+            return new Beacon(TelemetryEvent.INTERACTION, path, null, null, null, null, name, null, kind, itemId, parents, visibleMs, clientTs);
         }
     }
 
@@ -126,7 +129,7 @@ public final class BeaconParser {
                 ms = Math.max(0, Math.min(MAX_VISIBLE_MS, msNode.asLong()));
             }
             out.add(Beacon.interaction(path, kind, text(item, "name"), id,
-                parents.isEmpty() ? null : String.join(" > ", parents), ms));
+                parents.isEmpty() ? null : String.join(" > ", parents), ms, clientTime(item)));
         }
     }
 
@@ -171,7 +174,7 @@ public final class BeaconParser {
             }
             JsonNode sw = n.get("sw");
             String bucket = sw != null && sw.isNumber() ? screenBucket(sw.asInt()) : null;
-            return Beacon.pageview(path, referrer, domain, utm, bucket);
+            return Beacon.pageview(path, referrer, domain, utm, bucket, clientTime(n));
         }
         if (TelemetryEvent.CUSTOM_EVENT.equals(type)) {
             String name = text(n, "name");
@@ -179,6 +182,12 @@ public final class BeaconParser {
             return Beacon.customEvent(path, name, props(n.get("props")));
         }
         throw new BadBeaconException("unknown_type");
+    }
+
+    /** The client's event time "t" if it is a whole number, else null. */
+    private static Long clientTime(JsonNode n) {
+        JsonNode t = n.get("t");
+        return t != null && t.isIntegralNumber() && t.canConvertToLong() ? t.asLong() : null;
     }
 
     private static String text(JsonNode n, String field) {

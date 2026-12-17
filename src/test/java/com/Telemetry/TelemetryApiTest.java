@@ -262,6 +262,37 @@ class TelemetryApiTest {
     }
 
     @Test
+    void storesEachEventAtTheBrowsersTimeWhenItIsRecent() throws Exception {
+        String id = "t" + ThreadLocalRandom.current().nextInt(1_000_000);
+        long now = System.currentTimeMillis();
+        long clickAt = now - 70_000;     // 70 s ago, batched until now
+        long seenAt = now - 75_000;
+        long stale = now - 20 * 60_000;  // too old: arrival time instead
+        String body = "{\"type\":\"web.interaction\",\"path\":\"/projects\",\"items\":["
+            + "{\"kind\":\"impression\",\"name\":\"project-card\",\"id\":\"" + id + "\",\"ms\":1800,\"t\":" + seenAt + "},"
+            + "{\"kind\":\"click\",\"name\":\"project-open-button\",\"id\":\"" + id + "\",\"t\":" + clickAt + "},"
+            + "{\"kind\":\"click\",\"name\":\"project-card\",\"id\":\"" + id + "\",\"t\":" + stale + "}]}";
+        mvc.perform(beacon(body, randomIp())).andExpect(status().isNoContent());
+        long after = System.currentTimeMillis();
+        List<String> rows = query("SELECT kind || ':' || name, ts FROM interactions WHERE item_id = ? ORDER BY ts", id);
+        assertEquals(3, rows.size(), rows.toString());
+        assertEquals("impression:project-card|" + seenAt, rows.get(0));
+        assertEquals("click:project-open-button|" + clickAt, rows.get(1));
+        long arrival = Long.parseLong(rows.get(2).split("\\|")[1]);
+        assertEquals("click:project-card", rows.get(2).split("\\|")[0]);
+        assertTrue(arrival >= now && arrival <= after, "stale t falls back to arrival: " + rows);
+    }
+
+    @Test
+    void storesAPageviewAtTheBrowsersTime() throws Exception {
+        String marker = "pt" + ThreadLocalRandom.current().nextInt(1_000_000);
+        long at = System.currentTimeMillis() - 3_000;
+        String body = "{\"type\":\"web.pageview\",\"path\":\"/projects/9\",\"referrer\":\"https://" + marker + ".example/\",\"t\":" + at + "}";
+        mvc.perform(beacon(body, randomIp())).andExpect(status().isNoContent());
+        assertEquals(List.of(Long.toString(at)), query("SELECT ts FROM pageviews WHERE referrer_domain = ?", marker + ".example"));
+    }
+
+    @Test
     void dropsBadInteractionItemsAsBadBeaconAndKeepsTheRest() throws Exception {
         String id = "t" + ThreadLocalRandom.current().nextInt(1_000_000);
         String body = "{\"type\":\"web.interaction\",\"path\":\"/\",\"items\":["
