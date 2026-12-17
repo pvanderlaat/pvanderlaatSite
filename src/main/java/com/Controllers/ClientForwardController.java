@@ -17,6 +17,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import com.Data.AuthCookie;
 import com.Data.Resume;
 import com.Data.Projects;
 
@@ -73,15 +75,20 @@ public class ClientForwardController {
     /**
      * Handle the requests that should be forwarded to react.
      */
-    @RequestMapping(value = { "/home", "/resume", "/projects", "/project", "/auth",
+    @RequestMapping(value = { "/", "/home", "/resume", "/projects", "/project", "/auth",
             "/projects/*", "/spin", "/stats", "/admin/telemetry" }, produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody
-    public String resolvePathWithData(HttpServletRequest request) throws JsonProcessingException {
+    public String resolvePathWithData(HttpServletRequest request, HttpServletResponse response) throws JsonProcessingException {
         // Get the requested path (e.g., "/home", "/projects/123").
         String requestPath = request.getRequestURI();
 
         // 1. Create a data object with request-specific information.
-        Map<String, Object> data = getInitialData(requestPath);
+        Map<String, Object> data = new HashMap<>(getInitialData(requestPath));
+
+        // Whether this browser holds a valid admin session, so a newly opened tab shows the
+        // admin controls straight away. The page differs per visitor, so shared caches mustn't keep it.
+        data.put("signedIn", AuthCookie.isSignedIn(request));
+        response.setHeader("Cache-Control", "private, no-cache");
 
         // 2. Parse the HTML template using Jsoup.
         Document doc = Jsoup.parse(this.indexHtmlTemplate);

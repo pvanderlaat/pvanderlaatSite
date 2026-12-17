@@ -30,6 +30,7 @@ class AuthTest {
         setField("retryCount", 0);
         setField("bearerToken", null);
         setField("tokenGeneratedTime", null);
+        setField("tokenLastUsedTime", null);
     }
 
     private void setField(String name, Object value) throws Exception {
@@ -47,18 +48,10 @@ class AuthTest {
     // --- createNewBearerToken ---
 
     @Test
-    void tokenIsExactly12Characters() {
+    void tokenIs256BitsOfUrlSafeBase64() {
         String token = Auth.createNewBearerToken();
-        assertEquals(12, token.length());
-    }
-
-    @Test
-    void tokenContainsOnlyValidCharacters() {
-        String validChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
-        String token = Auth.createNewBearerToken();
-        for (char c : token.toCharArray()) {
-            assertTrue(validChars.indexOf(c) >= 0, "Unexpected character in token: " + c);
-        }
+        assertEquals(43, token.length());
+        assertTrue(token.matches("[A-Za-z0-9_-]+"), "Token must be safe in a cookie: " + token);
     }
 
     @Test
@@ -94,17 +87,58 @@ class AuthTest {
     }
 
     @Test
-    void verifyReturnsFalseForExpiredToken() throws Exception {
+    void verifyReturnsFalseAfterIdleTimeout() throws Exception {
         String token = Auth.createNewBearerToken();
-        setField("tokenGeneratedTime", LocalDateTime.now().minusMinutes(6));
+        setField("tokenLastUsedTime", LocalDateTime.now().minus(Auth.IDLE_TIMEOUT).minusMinutes(1));
         assertFalse(Auth.verifyBearerToken(token));
     }
 
     @Test
-    void verifyReturnsTrueForTokenJustWithinExpiryWindow() throws Exception {
+    void verifyReturnsTrueWithinIdleTimeoutAndCountsAsUse() throws Exception {
         String token = Auth.createNewBearerToken();
-        setField("tokenGeneratedTime", LocalDateTime.now().minusMinutes(4));
+        LocalDateTime lastUsed = LocalDateTime.now().minus(Auth.IDLE_TIMEOUT).plusMinutes(5);
+        setField("tokenLastUsedTime", lastUsed);
         assertTrue(Auth.verifyBearerToken(token));
+        assertTrue(((LocalDateTime) getField("tokenLastUsedTime")).isAfter(lastUsed));
+    }
+
+    @Test
+    void tokenStaysValidWhileInUseLongerThanFiveMinutes() throws Exception {
+        String token = Auth.createNewBearerToken();
+        setField("tokenGeneratedTime", LocalDateTime.now().minusHours(3));
+        setField("tokenLastUsedTime", LocalDateTime.now().minusMinutes(10));
+        assertTrue(Auth.verifyBearerToken(token));
+    }
+
+    @Test
+    void verifyReturnsFalseAfterMaxLifetimeEvenIfRecentlyUsed() throws Exception {
+        String token = Auth.createNewBearerToken();
+        setField("tokenGeneratedTime", LocalDateTime.now().minus(Auth.MAX_LIFETIME).minusMinutes(1));
+        setField("tokenLastUsedTime", LocalDateTime.now());
+        assertFalse(Auth.verifyBearerToken(token));
+    }
+
+    @Test
+    void expiredTokenIsCleared() throws Exception {
+        String token = Auth.createNewBearerToken();
+        setField("tokenLastUsedTime", LocalDateTime.now().minus(Auth.IDLE_TIMEOUT).minusMinutes(1));
+        Auth.verifyBearerToken(token);
+        assertNull(getField("bearerToken"));
+    }
+
+    @Test
+    void clearTokenSignsOut() {
+        String token = Auth.createNewBearerToken();
+        Auth.clearToken();
+        assertFalse(Auth.verifyBearerToken(token));
+    }
+
+    @Test
+    void newSignInReplacesOldToken() {
+        String old = Auth.createNewBearerToken();
+        String current = Auth.createNewBearerToken();
+        assertFalse(Auth.verifyBearerToken(old));
+        assertTrue(Auth.verifyBearerToken(current));
     }
 
     // --- isValidPassWord ---

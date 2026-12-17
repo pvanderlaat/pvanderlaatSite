@@ -21,7 +21,7 @@ function ResumeFileComponent() {
         }
     };
 
-    if (!GlobalData.hasBearerToken()) {
+    if (!GlobalData.isSignedIn()) {
         return (
             <div>
                 <a href={getApiPath("resumepdf")} download target="_blank" rel="noreferrer" data-log="resume-download-button">

@@ -10,11 +10,11 @@ jest.mock('../callApi/Fetch', () => ({
 jest.mock('../globalData/GlobalData', () => ({
     __esModule: true,
     default: {
-        hasBearerToken: jest.fn(),
+        isSignedIn: jest.fn(),
     },
 }));
 
-const mockedHasBearerToken = GlobalData.hasBearerToken as jest.Mock;
+const mockedIsSignedIn = GlobalData.isSignedIn as jest.Mock;
 const mockedMakePostRequest = makePostRequest as jest.Mock;
 
 beforeEach(() => {
@@ -22,21 +22,21 @@ beforeEach(() => {
 });
 
 describe('AddButton', () => {
-    test('renders nothing when no bearer token', () => {
-        mockedHasBearerToken.mockReturnValue(false);
+    test('renders nothing when signed out', () => {
+        mockedIsSignedIn.mockReturnValue(false);
         const { container } = render(<AddButton endpoint="projects" table="projects" />);
         expect(container.firstChild).toBeNull();
     });
 
-    test('renders the + button when bearer token is present', () => {
-        mockedHasBearerToken.mockReturnValue(true);
+    test('renders the + button when signed in', () => {
+        mockedIsSignedIn.mockReturnValue(true);
         render(<AddButton endpoint="projects" table="projects" />);
         expect(screen.getByRole('button')).toBeInTheDocument();
         expect(screen.getByText('+')).toBeInTheDocument();
     });
 
     test('calls makePostRequest with correct params on click', async () => {
-        mockedHasBearerToken.mockReturnValue(true);
+        mockedIsSignedIn.mockReturnValue(true);
         mockedMakePostRequest.mockResolvedValue([]);
         const onSuccess = jest.fn();
 
@@ -63,7 +63,7 @@ describe('AddButton', () => {
     });
 
     test('calls onSuccess with the result after a successful request', async () => {
-        mockedHasBearerToken.mockReturnValue(true);
+        mockedIsSignedIn.mockReturnValue(true);
         const returnedData = [{ project_id: 2 }];
         mockedMakePostRequest.mockResolvedValue(returnedData);
         const onSuccess = jest.fn();
@@ -75,7 +75,7 @@ describe('AddButton', () => {
     });
 
     test('calls onStart before the request when provided', async () => {
-        mockedHasBearerToken.mockReturnValue(true);
+        mockedIsSignedIn.mockReturnValue(true);
         mockedMakePostRequest.mockResolvedValue([]);
         const onStart = jest.fn();
 

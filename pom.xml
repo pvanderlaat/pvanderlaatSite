@@ -95,6 +95,8 @@
                     <systemPropertyVariables>
                         <DB_PATH>:memory:</DB_PATH>
                         <TELEMETRY_DIR>${project.build.directory}/test-telemetry</TELEMETRY_DIR>
+                        <!-- Lets IntegrationTest send an Origin header (the JDK's HTTP client drops it otherwise). -->
+                        <sun.net.http.allowRestrictedHeaders>true</sun.net.http.allowRestrictedHeaders>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

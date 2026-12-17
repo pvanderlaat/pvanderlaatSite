@@ -8,9 +8,8 @@ jest.mock('../../globalData/GlobalData', () => ({
     __esModule: true,
     default: {
         getFromGlobalData: jest.fn(),
-        hasBearerToken: jest.fn(() => false),
+        isSignedIn: jest.fn(() => false),
         storeToGlobalData: jest.fn(),
-        getBearerToken: jest.fn(() => undefined),
     },
 }));
 

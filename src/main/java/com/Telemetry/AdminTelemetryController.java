@@ -16,7 +16,7 @@ import java.time.format.DateTimeParseException;
 import java.util.Map;
 
 /**
- * Admin telemetry API, behind the existing bearer token. An expired or missing token gets a
+ * Admin telemetry API, behind the admin session cookie. An expired or missing session gets a
  * 401, and the page sends you back to /auth.
  */
 @RestController

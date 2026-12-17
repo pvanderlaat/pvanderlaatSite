@@ -151,7 +151,7 @@ export const ProjectDetailPage = () => {
                     </div>
                 </div>
             )}
-            {GlobalData.hasBearerToken() && (
+            {GlobalData.isSignedIn() && (
                 <div className="mt-8 p-6 bg-gray-700 rounded-lg">
                     <h4 className="text-xl font-semibold text-white mb-4">Upload Project Image</h4>
                     <div className="flex flex-col gap-4">

@@ -33,7 +33,8 @@ public class Application {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 if (isDev) {
-                    registry.addMapping("/**").allowedOrigins("http://localhost:3000");
+                    // The React dev server calls the API cross-origin, so it must be allowed to send the session cookie.
+                    registry.addMapping("/**").allowedOrigins("http://localhost:3000").allowCredentials(true);
                 }
             }
         };

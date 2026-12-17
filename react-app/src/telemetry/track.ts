@@ -1,8 +1,8 @@
 // Browser beacon (telemetry design, "Beacon"): one small JSON event per route change, plus
 // custom events from code, plus impressions and clicks of elements tagged with data-log.
-// No cookies or localStorage. Sends nothing at all when the browser signals Global Privacy
+// Sets no cookies or localStorage (the admin session cookie, if any, rides along so the
+// server can tag the owner's own visits). Sends nothing at all when the browser signals Global Privacy
 // Control or Do Not Track.
-import GlobalData from '../globalData/GlobalData';
 import { getApiPath } from '../callApi/Fetch';
 
 export type EventProps = Record<string, string | number | boolean>;
@@ -19,16 +19,13 @@ function send(event: Record<string, unknown>): void {
     if (!trackingAllowed()) return;
     const url = getApiPath('t/e');
     const body = JSON.stringify(event);
-    const token = GlobalData.getBearerToken();
     try {
-        // sendBeacon can't carry an Authorization header, so while an admin token is held
-        // the event goes by fetch with keepalive and the server tags it is_owner.
-        if (token || typeof navigator.sendBeacon !== 'function') {
-            const headers: Record<string, string> = { 'Content-Type': 'text/plain' };
-            if (token) headers.Authorization = `Bearer ${token}`;
-            fetch(url, { method: 'POST', keepalive: true, headers, body }).catch(() => undefined);
-        } else {
+        // Both carry the admin session cookie, if any, so the server can tag the event is_owner.
+        if (typeof navigator.sendBeacon === 'function') {
             navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }));
+        } else {
+            const headers: Record<string, string> = { 'Content-Type': 'text/plain' };
+            fetch(url, { method: 'POST', keepalive: true, credentials: 'include', headers, body }).catch(() => undefined);
         }
     } catch {
         // Telemetry must never break the page.

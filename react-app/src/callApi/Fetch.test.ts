@@ -4,7 +4,6 @@ import GlobalData from '../globalData/GlobalData';
 jest.mock('../globalData/GlobalData', () => ({
     __esModule: true,
     default: {
-        getBearerToken: jest.fn(() => undefined),
         storeToGlobalData: jest.fn(),
     },
 }));
@@ -67,17 +66,17 @@ describe('makePostRequest', () => {
         expect(result).toEqual(mockData.resume);
     });
 
-    test('attaches Authorization header when bearer token is present', async () => {
-        mockedGlobalData.getBearerToken.mockReturnValue('mytoken');
+    test('sends the session cookie and no Authorization header', async () => {
         (global.fetch as jest.Mock).mockResolvedValue({
-            json: jest.fn().mockResolvedValue({ auth: 'tok' }),
+            json: jest.fn().mockResolvedValue({ resume: {} }),
             ok: true,
         });
 
-        await makePostRequest('auth', { password: 'pw' });
+        await makePostRequest('resume', { field: 'title' });
 
         const callArgs = (global.fetch as jest.Mock).mock.calls[0];
-        expect(callArgs[1].headers['Authorization']).toBe('Bearer mytoken');
+        expect(callArgs[1].credentials).toBe('include');
+        expect(callArgs[1].headers['Authorization']).toBeUndefined();
     });
 });
 

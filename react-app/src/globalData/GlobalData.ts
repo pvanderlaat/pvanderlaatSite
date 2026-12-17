@@ -1,17 +1,25 @@
 export default class GlobalData {
     static globalData: Record<string, any>;
-    static bearerToken: string | undefined;
+    // Whether this browser holds a valid admin session. The session itself lives in an HttpOnly
+    // cookie that scripts can't read, so the server tells us: in the page's initial data, or
+    // from /api/authStatus when the page was served without it (the React dev server).
+    static signedIn = false;
+    private static listeners = new Set<() => void>();
 
     static initializeGlobalData(): void {
         if (!this.globalData) {
             this.globalData = (typeof window !== 'undefined' && window.__INITIAL_DATA__)
                 ? window.__INITIAL_DATA__
                 : {};
+            if (this.globalData.signedIn === true) {
+                this.signedIn = true;
+            }
         }
         try {
             if (typeof window !== 'undefined' && window.location?.search) {
                 if (window.location.search.toLowerCase().includes('adminmode')) {
-                    this.bearerToken = 'test token';
+                    // Shows the admin controls without a session (the server still rejects edits).
+                    this.signedIn = true;
                 }
             }
         } catch (e) {
@@ -31,15 +39,26 @@ export default class GlobalData {
         this.globalData[key] = data[key];
     }
 
-    static setBearerToken(token: string): void {
-        this.bearerToken = token;
+    /** True when the server included the signed-in flag in the page, so no status call is needed. */
+    static hasServerSignedInState(): boolean {
+        return typeof this.globalData?.signedIn === 'boolean';
     }
 
-    static hasBearerToken(): boolean {
-        return !!this.bearerToken;
+    static setSignedIn(signedIn: boolean): void {
+        if (this.signedIn === signedIn) return;
+        this.signedIn = signedIn;
+        this.listeners.forEach(listener => listener());
     }
 
-    static getBearerToken(): string | undefined {
-        return this.bearerToken;
+    static isSignedIn(): boolean {
+        return this.signedIn;
+    }
+
+    /** For useSyncExternalStore: re-render when the signed-in state changes. */
+    static subscribe(listener: () => void): () => void {
+        GlobalData.listeners.add(listener);
+        return () => {
+            GlobalData.listeners.delete(listener);
+        };
     }
 }
