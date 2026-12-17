@@ -293,10 +293,19 @@ class IntegrationTest {
         HttpHeaders headers = sameSitePost(getSessionCookie());
         headers.set(HttpHeaders.ORIGIN, "https://evil.example");
 
-        ResponseEntity<Map> resp = restTemplate.postForEntity(url("/api/resume"),
-                new HttpEntity<>(resumeTitleUpdate("Hacker"), headers), Map.class);
+        ResponseEntity<String> resp = restTemplate.postForEntity(url("/api/resume"),
+                new HttpEntity<>(resumeTitleUpdate("Cross-site edit"), headers), String.class);
 
-        assertEquals("Unauthorized", resp.getBody().get("error"));
+        // Tests run in dev mode, where the CORS config turns away a foreign Origin with an empty
+        // 403 before the controller runs. In production there's no CORS mapping, so the
+        // controller's own Origin check answers "Unauthorized". Either way, nothing is saved.
+        boolean blockedByCors = resp.getStatusCode() == HttpStatus.FORBIDDEN;
+        boolean blockedByController = resp.getBody() != null && resp.getBody().contains("Unauthorized");
+        assertTrue(blockedByCors || blockedByController,
+                "Expected the edit to be rejected, got " + resp.getStatusCode() + ": " + resp.getBody());
+
+        String resume = restTemplate.getForObject(url("/api/resume"), String.class);
+        assertFalse(resume.contains("Cross-site edit"), "The rejected edit must not have been saved");
     }
 
     @Test
