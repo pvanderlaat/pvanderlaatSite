@@ -94,9 +94,24 @@ class RollupsTest {
         seedDay();
         jobs.rollupPendingHours();
         assertEquals(0, jobs.rollupPendingHours());
-        clock.set("2026-12-13T13:05:00Z");
+        clock.set("2026-12-13T13:20:00Z");
         assertEquals(1, jobs.rollupPendingHours());
         assertEquals(List.of("2026-12-13|7|4|5"), rows("SELECT day, views, visitors, sessions FROM rollup_daily_visitors"));
+    }
+
+    @Test
+    void waitsOutTheLateWindowBeforeRollingUpAnHour() throws Exception {
+        seedDay();
+        jobs.rollupPendingHours();                       // 12:30: up to 11:00
+        clock.set("2026-12-13T13:15:59Z");
+        assertEquals(0, jobs.rollupPendingHours(), "12:00 events may still arrive with a browser time until 13:15");
+        // A page view at 12:58 by the browser's clock, delivered at 13:10.
+        service.record(pv("2026-12-13T12:58:00Z", "/resume", "v8"));
+        service.flushNow();
+        clock.set("2026-12-13T13:20:00Z");
+        assertEquals(1, jobs.rollupPendingHours());
+        assertEquals(List.of("1"), rows("SELECT SUM(views) FROM rollup_hourly_traffic WHERE path = '/resume' AND hour = "
+            + TestEvents.ms("2026-12-13T12:00:00Z")));
     }
 
     @Test
@@ -105,7 +120,7 @@ class RollupsTest {
         jobs.rollupPendingHours();
         service.record(pv("2026-12-14T02:15:00Z", "/stats", "v9"));
         service.flushNow();
-        clock.set("2026-12-14T05:05:00Z");
+        clock.set("2026-12-14T05:20:00Z");
         assertEquals(17, jobs.rollupPendingHours(), "12:00 on the 13th through 04:00 on the 14th");
         assertEquals(List.of("2026-12-13|7", "2026-12-14|1"), rows("SELECT day, views FROM rollup_daily_visitors ORDER BY day"));
     }

@@ -42,6 +42,14 @@ describe('track.ts', () => {
         const [body] = await sentBodies();
         expect(body).toMatchObject({ type: 'web.pageview', path: '/projects', referrer: 'https://news.example.com/post?id=1', utm_source: 'newsletter' });
         expect(typeof body.sw).toBe('number');
+    });
+
+    test('a page view carries its own time, t, in epoch ms', async () => {
+        jest.spyOn(Date, 'now').mockReturnValue(1_765_720_000_000);
+        trackPageview('/projects', 'k1');
+        const [body] = await sentBodies();
+        expect(body.t).toBe(1_765_720_000_000);
+        jest.restoreAllMocks();
         expect(fetchMock).not.toHaveBeenCalled();
     });
 

@@ -122,7 +122,7 @@ class ElementsTest {
         jobs.rollupPendingHours();
         service.record(click("2026-12-13T12:10:00Z", "/projects", "project-open-button", "9", "projects-grid > project-card", "v2"));
         service.flushNow();
-        clock.set("2026-12-13T13:05:00Z");
+        clock.set("2026-12-13T13:20:00Z");
         jobs.rollupPendingHours();
         assertEquals(List.of("2|2"), rows("SELECT clicks, clickers FROM rollup_daily_elements WHERE name = 'project-open-button'"));
     }

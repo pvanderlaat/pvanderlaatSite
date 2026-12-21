@@ -6,8 +6,9 @@ import { E2E_TELEMETRY_DIR } from '../playwright.config';
 // opening a project records an impression for each card seen and one click on
 // project-open-button with that project's id. Checked in the server's telemetry.db.
 
-// A regular (non-headless) user agent, so this test's rows are the only human ones; the other
-// specs run as HeadlessChrome and are flagged as bots.
+// A regular (non-headless) user agent keeps this test's rows human; most other specs run as
+// HeadlessChrome and are flagged as bots. Queries also match Chrome on macOS, because
+// interactionTiming.spec.ts runs in parallel with human rows of its own (as Edge on Windows).
 test.use({
     userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
     extraHTTPHeaders: { 'Accept-Language': 'en-US' },
@@ -15,7 +16,7 @@ test.use({
 
 function interactionsSince(since: number): string[] {
     const sql = `SELECT kind || '|' || name || '|' || COALESCE(item_id, '') || '|' || COALESCE(parents, '') || '|' || path
-                 FROM interactions WHERE ts >= ${since} AND is_bot = 0 ORDER BY kind, name`;
+                 FROM interactions WHERE ts >= ${since} AND is_bot = 0 AND browser = 'Chrome' AND os = 'macOS' ORDER BY kind, name`;
     const out = execFileSync('sqlite3', [`${E2E_TELEMETRY_DIR}/telemetry.db`, sql], { encoding: 'utf8' });
     return out.split('\n').filter(Boolean);
 }
@@ -25,8 +26,9 @@ test('opening a project records card impressions and one open-button click', asy
     const since = Date.now() - 1_000;
     await page.goto('/projects');
     await expect(page.getByRole('heading', { name: 'Portfolio Site', level: 3 })).toBeVisible();
-    await page.mouse.wheel(0, 400);
-    await page.waitForTimeout(1_500); // at least 1 s on screen
+    await page.waitForTimeout(1_500); // card 1 on screen for at least 1 s
+    await page.mouse.wheel(0, 400);   // then scroll on to the cards below
+    await page.waitForTimeout(1_500);
     await page.getByRole('heading', { name: 'Portfolio Site', level: 3 }).click();
     await expect(page).toHaveURL(/\/projects\/1$/);
 
