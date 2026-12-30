@@ -14,12 +14,17 @@
     manor: [
       { name: 'The house', text: 'Adare Manor is a neo-Gothic house built between 1832 and 1862 for the Earls of Dunraven. Today it is a hotel on an estate of 840 acres beside the village of Adare.', url: 'https://www.adaremanor.com/', link: 'Adare Manor website' },
       { name: 'Visiting the grounds', text: 'The estate is private. If you are not staying there, you generally need a restaurant reservation to get in outside the wedding itself.' },
-      { name: 'Schedule', text: 'Times for the day and any gatherings around it will be posted here.' }
+      { name: 'Dress code', meta: 'Black tie optional', text: 'Tuxedos or dark suits, and floor-length or elegant cocktail dresses. Part of the day is on grass, so choose shoes that suit it. October evenings are cool, so bring a wrap or jacket.' },
+      { name: 'The day before', meta: 'Welcome drinks, early evening', text: 'An informal gathering for everyone who has arrived. Come as you are, with a layer for the evening.' },
+      { name: 'Wedding day', meta: 'Ceremony in the afternoon', text: 'Ceremony at about 4 pm, then drinks, dinner and dancing into the night. The exact times will be posted here.' },
+      { name: 'The day after', meta: 'Farewell brunch, late morning', text: 'A relaxed brunch before everyone heads home or on to see more of Ireland.' },
+      { name: 'Gifts', meta: 'No registry yet', text: 'Your being there is what matters most. If you would like to give something, we will post a registry or other details here.' }
     ],
     travel: [
-      { name: 'Fly into Shannon', meta: 'About 30 minutes to Adare by road', text: 'Shannon is the closest major airport and has flights from the United States, Britain and Europe.', url: 'https://adarevillage.com/about/getting-hereby-plane-bus-and-car', link: 'Getting to Adare' },
-      { name: 'Or fly into Dublin', meta: 'Cross-country by coach or car', text: 'Flightlink runs a direct coach between Dublin Airport and Adare. Check its timetable when you book flights.' },
+      { name: 'Fly into Shannon', meta: 'About 30 minutes to Adare by road', text: 'Shannon is the closest major airport and the easiest choice, with flights from the United States, Britain and Europe. You also clear US immigration there before flying home.', url: 'https://adarevillage.com/about/getting-hereby-plane-bus-and-car', link: 'Getting to Adare' },
+      { name: 'Or fly into Dublin', meta: 'About 3 hours by road', text: 'Dublin has more flights and often lower fares. Flightlink runs a direct coach to Adare, or you can drive. Check timetables when you book.' },
       { name: 'From Limerick city', meta: '18 km, about 20 minutes', text: 'Buses run from Colbert Station in Limerick to Adare.' },
+      { name: 'Taxis and Uber', meta: 'Book ahead', text: 'Uber runs in Limerick city, but cars are scarce in a village like Adare, so do not count on it. Local taxis work well if you book ahead, and the hotels can arrange them. Ask your hotel about the shuttle and about a ride home after the wedding.' },
       { name: 'Driving', meta: 'Keep left', text: 'Traffic drives on the left and most rental cars are manual, so reserve an automatic early if you need one.' }
     ],
     stay: [
@@ -49,7 +54,7 @@
     ],
     know: [
       { name: 'Passports and visas', meta: 'For US citizens', text: 'Bring a passport valid for your whole stay. No visa is needed for visits of up to 90 days. Other nationalities should check their own rules.', url: 'https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Ireland.html', link: 'US State Department advice' },
-      { name: 'Money', meta: 'Euro', text: 'Cards and tap-to-pay are widely accepted. Carry a few euros for small places.' },
+      { name: 'Cash or card', meta: 'Euro. Cards are fine nearly everywhere', text: 'Visa and Mastercard are accepted almost everywhere, with tap-to-pay up to \u20ac50. American Express is less common. Carry about \u20ac50 in cash for small pubs, taxis and tips, and use an ATM in town if you run low. Tell your bank you are travelling.' },
       { name: 'Power', meta: 'Type G, 230 V', text: 'Bring a three-pin adapter, the same as in Britain.' },
       { name: 'Weather', meta: 'Changeable', text: 'Pack layers, a waterproof and shoes that can handle wet grass.' }
     ]
