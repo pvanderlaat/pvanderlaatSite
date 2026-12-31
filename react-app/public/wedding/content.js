@@ -4,7 +4,7 @@
   var details = {
     one: 'Phillip',
     two: 'Niamh',
-    date: 'Date to be announced',
+    date: 'Saturday, April 8, 2028',
     venue: 'Adare Manor',
     town: 'Adare, County Limerick, Ireland'
   };
@@ -14,7 +14,7 @@
     manor: [
       { name: 'The house', text: 'Adare Manor is a neo-Gothic house built between 1832 and 1862 for the Earls of Dunraven. Today it is a hotel on an estate of 840 acres beside the village of Adare.', url: 'https://www.adaremanor.com/', link: 'Adare Manor website' },
       { name: 'Visiting the grounds', text: 'The estate is private. If you are not staying there, you generally need a restaurant reservation to get in outside the wedding itself.' },
-      { name: 'Dress code', meta: 'Black tie optional', text: 'Tuxedos or dark suits, and floor-length or elegant cocktail dresses. Part of the day is on grass, so choose shoes that suit it. October evenings are cool, so bring a wrap or jacket.' },
+      { name: 'Dress code', meta: 'Black tie optional', text: 'Tuxedos or dark suits, and floor-length or elegant cocktail dresses. Part of the day is on grass, so choose shoes that suit it. April evenings are cool, so bring a wrap or jacket.' },
       { name: 'The day before', meta: 'Welcome drinks, early evening', text: 'An informal gathering for everyone who has arrived. Come as you are, with a layer for the evening.' },
       { name: 'Wedding day', meta: 'Ceremony in the afternoon', text: 'Ceremony at about 4 pm, then drinks, dinner and dancing into the night. The exact times will be posted here.' },
       { name: 'The day after', meta: 'Farewell brunch, late morning', text: 'A relaxed brunch before everyone heads home or on to see more of Ireland.' },
@@ -36,7 +36,7 @@
     ],
     adare: [
       { name: 'Walk the village', meta: 'Heritage trail', text: 'Thatched cottages, old abbeys and a fourteen-arch bridge over the River Maigue.', url: 'https://www.limerick.ie/discover/eat-see-do/tours/self-guided-tours/adare-heritage-trail', link: 'Heritage trail' },
-      { name: 'Desmond Castle', meta: 'Tours June to September', text: 'A riverside ruin. Tours are booked through the Adare Heritage Centre.' },
+      { name: 'Desmond Castle', meta: 'Tours June to September', text: 'A riverside ruin. Tours only run in summer, so in April you can see it from outside.' },
       { name: 'Coffee and a stroll', meta: 'Town park and river walk', text: 'Stop at Café Lógr in the town park, then follow the river.' }
     ],
     limerick: [
