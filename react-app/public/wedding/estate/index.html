@@ -51,7 +51,9 @@
   .framed img { height: auto; aspect-ratio: 4 / 3; }
   footer { background: var(--ivy); color: var(--paper); }
   @media (max-width: 52rem) {
-    .hero > img.whole { inset: 0 0 10rem 0; height: calc(100% - 10rem); }
+    /* On phones the photo fills the screen, as in the first version. */
+    .hero > img.backdrop { display: none; }
+    .hero > img.whole { inset: 0; height: 100%; object-fit: cover; object-position: 50% 30%; }
     .chapter { display: block; }
     .picture, .framed { position: static; height: 70vh; padding: 0; }
     .framed { height: auto; }
@@ -72,7 +74,7 @@
 <section class="chapter" id="know"><div class="picture"><img data-album="10" data-width="1400"></div><div class="words"><h2>Good to know</h2><div data-guide="know"></div></div></section>
 </main>
 <footer><p>We look forward to celebrating with you in Ireland.</p><p class="credits" data-credits></p></footer>
-<script src="../content.js?v=6"></script>
-<script src="../photos.js?v=6"></script>
+<script src="../content.js?v=7"></script>
+<script src="../photos.js?v=7"></script>
 </body>
 </html>
